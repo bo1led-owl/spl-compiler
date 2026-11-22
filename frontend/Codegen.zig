@@ -120,7 +120,7 @@ fn gen(self: *Self, node_index: Ast.Node.Index) !GenResult {
             const proto_info = Ast.info.fnProto(self.ast.*, self.tokens, proto);
 
             const fn_name = self.source.tokenLiteral(self.tokens.get(proto_info.name_token));
-            self.builder.positionAtFunction(@fromBackingInt(@intCast(self.context.functions.getIndex(fn_name).?)));
+            self.builder.positionAtFunction(.fromInt(@intCast(self.context.functions.getIndex(fn_name).?)));
 
             const entry = try self.builder.createBasicBlock();
             self.builder.positionAtEnd(entry);

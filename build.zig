@@ -6,14 +6,24 @@ pub fn build(b: *std.Build) void {
 
     const backend = b.dependency("backend", .{});
 
+    const frontend = b.addModule("frontend", .{
+        .root_source_file = b.path("frontend/root.zig"),
+        .target = target,
+        .optimize = optimize,
+        .imports = &.{
+            .{ .name = "ir", .module = backend.module("ir") },
+        },
+    });
+
     const exe = b.addExecutable(.{
         .name = "splc",
         .root_module = b.createModule(.{
-            .root_source_file = b.path("src/main.zig"),
+            .root_source_file = b.path("driver/main.zig"),
+            .single_threaded = true,
             .target = target,
             .optimize = optimize,
-            .single_threaded = true,
             .imports = &.{
+                .{ .name = "frontend", .module = frontend },
                 .{ .name = "ir", .module = backend.module("ir") },
             },
         }),

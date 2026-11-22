@@ -2,10 +2,8 @@ const std = @import("std");
 const builtin = @import("builtin");
 
 const cli = @import("cli.zig");
-const frontend = @import("frontend.zig");
+const frontend = @import("frontend");
 const ir = @import("ir");
-
-const Codegen = @import("Codegen.zig");
 
 var buffer: [4096]u8 align(std.heap.page_size_min) = undefined;
 
@@ -14,21 +12,18 @@ pub fn main(init: std.process.Init.Minimal) u8 {
         .debug => std.heap.DebugAllocator(.{}){},
         .safe => std.heap.SafeAllocator.init(std.heap.page_allocator, .{}),
         else => struct {
-            pub fn allocator(self: @This()) std.mem.Allocator {
-                _ = self;
-                return std.heap.brk_allocator;
+            pub fn allocator(_: @This()) std.mem.Allocator {
+                return if (builtin.single_threaded) std.heap.brk_allocator else std.heap.smp_allocator;
             }
-            pub fn deinit(self: @This()) void {
-                _ = self;
-            }
+            pub fn deinit(_: @This()) void {}
         }{},
     };
 
     const gpa = allocator.allocator();
     defer _ = allocator.deinit();
 
-    var io_impl = std.Io.Threaded.init_single_threaded;
-    defer io_impl.deinit();
+    var io_impl = std.Io.Threaded.init(gpa, .{ .environ = init.environ });
+    defer if (!builtin.single_threaded) io_impl.deinit();
 
     const io = io_impl.io();
 
@@ -51,7 +46,7 @@ fn printElapsed(comptime title: []const u8, from: std.Io.Timestamp, to: std.Io.T
     var writer: std.Io.Writer = .fixed(&fmt_buffer);
 
     const duration = from.durationTo(to);
-    duration.format(&writer) catch return;
+    duration.format(&writer) catch unreachable;
 
     std.log.info(title ++ "\t{s}", .{writer.buffered()});
 }
@@ -186,7 +181,7 @@ fn mainArgs(io: std.Io, gpa: std.mem.Allocator, args: cli.Args.Full) u8 {
     defer context.deinit();
 
     {
-        var codegen = Codegen.init(gpa, source, tokens, &ast, &context);
+        var codegen = frontend.Codegen.init(gpa, source, tokens, &ast, &context);
         defer codegen.deinit();
 
         start_time = clock.now(io);
