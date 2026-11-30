@@ -12,17 +12,19 @@ pub const Token = struct {
     kind: Kind,
     offset: u32,
 
-    pub const Kind = enum(u8) {
+    pub const Kind = enum {
         pub const errors: []const Kind = &.{
             .err_invalid_character,
             .err_number_has_leading_zero,
             .err_unterminated_multiline_comment,
+            .err_unterminated_string_literal,
         };
 
         eof,
         err_invalid_character,
         err_number_has_leading_zero,
         err_unterminated_multiline_comment,
+        err_unterminated_string_literal,
         number,
         ident,
         kw_val,
@@ -37,6 +39,7 @@ pub const Token = struct {
         kw_false,
         kw_extern,
         kw_def,
+        kw_cast,
         semi,
         assign,
         plus,
@@ -45,6 +48,7 @@ pub const Token = struct {
         slash,
         bang,
         comma,
+        colon,
         eq,
         ne,
         lt,
@@ -57,6 +61,7 @@ pub const Token = struct {
         rparen,
         lbrace,
         rbrace,
+        string_literal,
 
         pub fn isError(self: Kind) bool {
             return std.mem.findScalar(Kind, errors, self) != null;
@@ -68,6 +73,7 @@ pub const Token = struct {
                 .err_invalid_character => "invalid character",
                 .err_number_has_leading_zero => "number has leading zero",
                 .err_unterminated_multiline_comment => "unterminated multiline comment",
+                .err_unterminated_string_literal => "unterminated string literal",
                 .number => "a number",
                 .ident => "an identifier",
                 .kw_val => "`val`",
@@ -82,7 +88,9 @@ pub const Token = struct {
                 .kw_break => "`break`",
                 .kw_extern => "`extern`",
                 .kw_def => "`def`",
+                .kw_cast => "`cast`",
                 .semi => "`;`",
+                .colon => "`:`",
                 .assign => "`=`",
                 .plus => "`+`",
                 .minus => "`-`",
@@ -102,6 +110,7 @@ pub const Token = struct {
                 .lparen => "`(`",
                 .rparen => "`)`",
                 .rbrace => "`}`",
+                .string_literal => "string literal",
             };
         }
     };
@@ -110,11 +119,11 @@ pub const Token = struct {
 pub fn tokenLen(source: []const u8, token: Token) u32 {
     return switch (token.kind) {
         .eof => 0,
-        .semi, .assign, .plus, .minus, .asterisk, .slash, .lparen, .rparen, .lbrace, .rbrace, .bang, .comma, .gt, .lt => 1,
+        .semi, .assign, .plus, .minus, .asterisk, .slash, .lparen, .rparen, .lbrace, .rbrace, .bang, .comma, .gt, .lt, .colon => 1,
         .eq, .ne, .le, .ge, .logical_and, .logical_or => 2,
         .kw_if => 2,
         .kw_val, .kw_var, .kw_def => 3,
-        .kw_else, .kw_true => 4,
+        .kw_else, .kw_true, .kw_cast => 4,
         .kw_while, .kw_break, .kw_false => 5,
         .kw_return, .kw_extern => 6,
         .kw_continue => 8,
@@ -122,6 +131,7 @@ pub fn tokenLen(source: []const u8, token: Token) u32 {
         .err_unterminated_multiline_comment => @as(u32, @intCast(source.len)) - token.offset,
         .number, .err_number_has_leading_zero => lenMatching(source[token.offset..], std.ascii.isDigit),
         .ident => lenMatching(source[token.offset..], isIdentifierChar),
+        .string_literal, .err_unterminated_string_literal => stringLiteralSourceLenWithQuotes(source[token.offset..]).?,
     };
 }
 
@@ -134,6 +144,63 @@ fn lenMatching(source: []const u8, comptime pred: fn (u8) bool) u32 {
 
     return @intCast(source.len);
 }
+
+fn stringLiteralSourceLenWithQuotes(source: []const u8) ?u32 {
+    if (source[0] != '"') {
+        return null;
+    }
+
+    var escaped = false;
+    var i: u32 = 1;
+    while (i < source.len) : (i += 1) {
+        const c = source[i];
+        if (!std.ascii.isPrint(c)) {
+            break;
+        }
+
+        if (escaped) {
+            escaped = false;
+        } else switch (c) {
+            '\\' => escaped = true,
+            '"' => {
+                i += 1;
+                break;
+            },
+            else => {},
+        }
+    }
+
+    return i;
+}
+
+pub const StringLiteralIterator = struct {
+    offset: u32,
+
+    pub const Error = error{UnknownEscapeSequence};
+    pub fn next(self: *StringLiteralIterator, source: []const u8) !?u8 {
+        self.offset += 1;
+        if (self.offset >= source.len) {
+            return null;
+        }
+
+        switch (source[self.offset]) {
+            '\\' => {
+                self.offset += 1;
+                return switch (source[self.offset]) {
+                    'n' => '\n',
+                    't' => '\t',
+                    '\\' => '\\',
+                    '"' => '"',
+                    else => {
+                        return Error.UnknownEscapeSequence;
+                    },
+                };
+            },
+            '"' => return null,
+            else => |c| return c,
+        }
+    }
+};
 
 fn TrieNode(comptime Result: type) type {
     return struct {
@@ -203,6 +270,7 @@ pub const Lexer = struct {
         }
 
         return self.symbolTokens() orelse
+            self.stringLiterals() orelse
             self.numbers() orelse
             self.identifiersAndKeywords() orelse
             blk: {
@@ -279,6 +347,7 @@ pub const Lexer = struct {
     fn symbolTokens(self: *Self) ?Token {
         const trie_layout: []const TrieNode(Token.Kind) = &.{
             .{ .key = ';', .result = .semi },
+            .{ .key = ':', .result = .colon },
             .{ .key = '+', .result = .plus },
             .{ .key = '-', .result = .minus },
             .{ .key = '*', .result = .asterisk },
@@ -296,9 +365,25 @@ pub const Lexer = struct {
             .{ .key = '|', .children = &.{.{ .key = '|', .result = .logical_or }} },
         };
 
-        const result = runTrie(Token.Kind, trie_layout, self.source[self.offset..]) orelse return null;
+        const result = runTrie(Token.Kind, trie_layout, self.source[self.offset..]) orelse
+            return null;
+
         defer self.offset += result.consumed;
         return self.mkToken(result.result);
+    }
+
+    fn stringLiterals(self: *Self) ?Token {
+        const len = stringLiteralSourceLenWithQuotes(self.source[self.offset..]) orelse
+            return null;
+
+        defer self.offset += len;
+
+        const tail = self.source[self.offset..];
+        if (len > tail.len or tail[len - 1] != '"') {
+            return self.mkToken(.err_unterminated_string_literal);
+        }
+
+        return self.mkToken(.string_literal);
     }
 
     fn numbers(self: *Self) ?Token {

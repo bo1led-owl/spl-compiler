@@ -5,9 +5,10 @@
     "5"
   ],
   "stages": [
-    "lexer"
+    "lexer",
+    "parser"
   ],
   "exit": {
-    "lexer": "nonzero"
+    "parser": "nonzero"
   }
 }

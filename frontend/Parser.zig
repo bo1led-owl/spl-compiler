@@ -30,7 +30,7 @@ token_index: Token.Index,
 tokens: lex.TokenList.Slice,
 
 /// All nodes to be passed to AST
-nodes: Ast.NodeList,
+nodes: std.ArrayList(Node),
 /// Scratch buffer for building extras
 ///
 /// Example: while parsing a block, we enter another block
@@ -54,8 +54,8 @@ pub fn init(gpa: std.mem.Allocator, source: Source, tokens: lex.TokenList.Slice,
 }
 
 pub fn deinit(self: *Parser) void {
+    defer self.* = undefined;
     self.scratch.deinit(self.gpa);
-    self.* = undefined;
 }
 
 pub fn run(self: *Parser) NonParseError!Ast {
@@ -76,26 +76,26 @@ pub fn run(self: *Parser) NonParseError!Ast {
         }
     }
 
-    self.nodes.items(.data)[Node.Index.root.toU32()] = .{ .extra_range = .{
-        .begin = @fromBackingInt(@intCast(self.extras.items.len)),
+    self.nodes.items[Node.Index.root.toU32()].data = .{ .extra_range = .{
+        .begin = .fromU32(@intCast(self.extras.items.len)),
         .len = @intCast(self.scratch.items.len),
     } };
     try self.extras.appendSlice(self.gpa, @ptrCast(self.scratch.items));
 
     return .{
-        .nodes = self.nodes.slice(),
+        .nodes = self.nodes,
         .extra_data = try self.extras.toOwnedSlice(self.gpa),
     };
 }
 
 fn addNode(self: *Parser, node: Node) !Node.Index {
-    const result: u32 = @intCast(self.nodes.len);
+    const result: u32 = @intCast(self.nodes.items.len);
     try self.nodes.append(self.gpa, node);
-    return @fromBackingInt(result);
+    return .fromU32(result);
 }
 
 fn addRecoveryNode(self: *Parser) !Node.Index {
-    return self.addNode(.{ .kind = .recovery, .token = self.token_index });
+    return self.addNode(.{ .kind = .recovery, .token = self.token_index, .ty = .invalid });
 }
 
 fn tokenKind(self: Parser, index: Token.Index) Token.Kind {
@@ -175,6 +175,7 @@ fn reportUnexpected(self: *Parser, actual: Token.Kind, comptime expected: anytyp
         .err_invalid_character,
         .err_number_has_leading_zero,
         .err_unterminated_multiline_comment,
+        .err_unterminated_string_literal,
         => try self.report("{s}", .{actual.toString()}),
         else => try self.report(
             "expected " ++ formatExpectedList(expected) ++ ", but got {s}",
@@ -261,7 +262,7 @@ fn parseTopLevelDecl(self: *Parser) NonParseError!?Node.Index {
         // TODO: additional error and recovery path if '{' is found here?
         _ = self.expectToken(.semi) catch {};
 
-        self.nodes.items(.token)[proto.toU32()] = extern_token;
+        self.nodes.items[proto.toU32()].token = extern_token;
         return proto;
     } else {
         const body = try self.parseBlock() orelse no_body: {
@@ -269,7 +270,7 @@ fn parseTopLevelDecl(self: *Parser) NonParseError!?Node.Index {
             break :no_body try self.addRecoveryNode();
         };
 
-        const def_token = self.nodes.items(.token)[proto.toU32()];
+        const def_token = self.nodes.items[proto.toU32()].token;
         return try self.addNode(.{
             .kind = .fn_decl,
             .token = def_token,
@@ -313,17 +314,41 @@ fn parseFnProto(self: *Parser) !?Node.Index {
             },
         }
 
-        const param = self.expectToken(.ident) catch continue;
+        const param_name = self.expectToken(.ident) catch continue;
 
-        try self.scratch.append(self.gpa, param);
+        const param_type = ty: {
+            _ = self.expectToken(.colon) catch {
+                defer _ = self.skipUntilAny(&.{ .comma, .rparen });
+                break :ty try self.addRecoveryNode();
+            };
+
+            break :ty self.expectType() catch |err| switch (err) {
+                error.ParseError => recovery: {
+                    defer _ = self.skipUntilAny(&.{ .comma, .rparen });
+                    break :recovery try self.addRecoveryNode();
+                },
+                else => |e| return e,
+            };
+        };
+
+        const param = try self.addNode(.{
+            .kind = .fn_param,
+            .token = param_name,
+            .data = .{ .node = param_type },
+        });
+        try self.scratch.append(self.gpa, param.toU32());
     }
+
+    _ = self.expectToken(.colon) catch {}; // for error message only
+    const ret_type = try self.expectType();
 
     const n_params: u32 = @intCast(self.scratch.items.len - scratch_top);
     const data: Ast.ExtraRange = .{
-        .begin = @fromBackingInt(@intCast(self.extras.items.len)),
-        .len = n_params,
+        .begin = .fromU32(@intCast(self.extras.items.len)),
+        .len = n_params + 1, // `+ 1` to account for return type
     };
 
+    try self.extras.append(self.gpa, ret_type.toU32());
     try self.extras.appendSlice(self.gpa, @ptrCast(self.scratch.items[scratch_top..]));
     return try self.addNode(.{
         .kind = .fn_proto,
@@ -401,7 +426,18 @@ fn parseVarDecl(self: *Parser) NonParseError!?Node.Index {
 
     _ = self.expectToken(.ident) catch try self.addRecoveryNode();
 
-    const initNode = init: {
+    const ty: ?Node.Index = if (self.eatToken(.colon) == null)
+        null
+    else
+        self.expectType() catch |err| switch (err) {
+            error.ParseError => recovery: {
+                defer _ = self.skipUntilAny(&.{ .assign, .semi });
+                break :recovery try self.addRecoveryNode();
+            },
+            else => |e| return e,
+        };
+
+    const init_expr = init: {
         _ = self.expectToken(.assign) catch {
             defer _ = self.skipUntil(.semi);
             break :init try self.addRecoveryNode();
@@ -419,14 +455,15 @@ fn parseVarDecl(self: *Parser) NonParseError!?Node.Index {
     return try self.addNode(.{
         .kind = .var_decl,
         .token = var_token,
-        .data = .{ .node = initNode },
+        .data = .{ .opt_node_and_node = .{ .fromIndex(ty), init_expr } },
     });
 }
 
 /// Parse a return. Recovers from errors
 fn parseReturn(self: *Parser) NonParseError!?Node.Index {
     const ret_token = self.eatToken(.kw_return) orelse return null;
-    const retval = self.expectExpr() catch |err| switch (err) {
+
+    const retval: ?Node.Index = self.parseExpr() catch |err| switch (err) {
         error.ParseError => recovery: {
             defer _ = self.skipUntil(.semi);
             break :recovery try self.addRecoveryNode();
@@ -437,7 +474,7 @@ fn parseReturn(self: *Parser) NonParseError!?Node.Index {
     return try self.addNode(.{
         .kind = .@"return",
         .token = ret_token,
-        .data = .{ .node = retval },
+        .data = .{ .opt_node = .fromIndex(retval) },
     });
 }
 
@@ -482,7 +519,7 @@ fn parseBlock(self: *Parser) NonParseError!?Node.Index {
     }
 
     const data: Ast.ExtraRange = .{
-        .begin = @fromBackingInt(@intCast(self.extras.items.len)),
+        .begin = .fromU32(@intCast(self.extras.items.len)),
         .len = @intCast(self.scratch.items.len - scratch_top),
     };
 
@@ -554,7 +591,7 @@ fn parseIf(self: *Parser) NonParseError!?Node.Index {
             else => |e| return e,
         };
 
-        const extra_index: Ast.ExtraIndex = @fromBackingInt(@intCast(self.extras.items.len));
+        const extra_index: Ast.ExtraIndex = .fromU32(@intCast(self.extras.items.len));
         try self.extras.appendSlice(self.gpa, @ptrCast(&.{ then_node, else_node }));
 
         return try self.addNode(.{
@@ -592,12 +629,23 @@ fn parseWhile(self: *Parser) NonParseError!?Node.Index {
     });
 }
 
+/// Parse a type
+/// Does no error recovery (there's nothing to recover from)
+fn parseType(self: *Parser) NonParseError!?Node.Index {
+    return try self.parseSingleTokenNode(.ident, .name_ref);
+}
+
+fn expectType(self: *Parser) !Node.Index {
+    return try self.parseType() orelse Error.ParseError;
+}
+
 /// Try and eat a token representing an assignment operator
 fn eatAssignmentOp(self: *Parser) ?Token.Index {
     return self.eatToken(.assign);
 }
 
-/// Parse an assignment statement or expression statement. Does no extra error recovery
+/// Parse an assignment statement or expression statement.
+/// Recovers from errors when right hand side is missing
 fn parseAssignmentOrExpr(self: *Parser) !?Node.Index {
     const lhs = try self.parseExpr() orelse return null;
 
@@ -765,7 +813,7 @@ fn parseTerm(self: *Parser) (Parser.Error || NonParseError)!?Node.Index {
     }
 
     const data: Ast.ExtraRange = .{
-        .begin = @fromBackingInt(@intCast(self.extras.items.len)),
+        .begin = .fromU32(@intCast(self.extras.items.len)),
         .len = @intCast(self.scratch.items.len - scratch_top),
     };
 
@@ -777,13 +825,57 @@ fn parseTerm(self: *Parser) (Parser.Error || NonParseError)!?Node.Index {
     });
 }
 
-/// Parse a primary expression: bool literal, integer literal, variable reference or an expression in parentheses.
+/// Parse a primary expression: bool literal, integer literal, variable reference, cast
+/// or an expression in parentheses.
 /// Does no extra error recovery
 fn parsePrimaryExpr(self: *Parser) (Parser.Error || NonParseError)!?Node.Index {
-    return try self.parseSingleTokenNodeAny(&.{ .kw_true, .kw_false }, .bool_literal) orelse
-        try self.parseSingleTokenNode(.number, .number) orelse
+    return try self.parseSingleTokenNodeAny(&.{ .kw_true, .kw_false, .number, .string_literal }, .literal) orelse
         try self.parseSingleTokenNode(.ident, .name_ref) orelse
+        try self.parseCastExpr() orelse
         try self.parseParenExpr();
+}
+
+/// Parse a cast
+/// Does no extra error recovery
+fn parseCastExpr(self: *Parser) (Parser.Error || NonParseError)!?Node.Index {
+    const main_token = self.eatToken(.kw_cast) orelse return null;
+
+    const ty = parse_type: {
+        _ = self.expectToken(.lt) catch {
+            defer if (self.skipUntilAny(&.{ .gt, .lparen, .rparen, .semi }) == .gt) {
+                _ = self.nextToken();
+            };
+            break :parse_type try self.addRecoveryNode();
+        };
+
+        const ty = self.expectType() catch |err| switch (err) {
+            error.ParseError => {
+                defer if (self.skipUntilAny(&.{ .gt, .lparen, .rparen, .semi }) == .gt) {
+                    _ = self.nextToken();
+                };
+                break :parse_type try self.addRecoveryNode();
+            },
+            else => |e| return e,
+        };
+
+        _ = self.expectToken(.gt) catch {
+            defer _ = self.skipUntilAny(&.{ .lparen, .rparen, .semi });
+            break :parse_type try self.addRecoveryNode();
+        };
+
+        break :parse_type ty;
+    };
+
+    const expr = try self.parseParenExpr() orelse recovery: {
+        try self.reportUnexpected(self.tokenKind(self.token_index), .{"cast argument"});
+        break :recovery try self.addRecoveryNode();
+    };
+
+    return try self.addNode(.{
+        .kind = .cast_explicit,
+        .token = main_token,
+        .data = .{ .node_and_node = .{ ty, expr } },
+    });
 }
 
 /// Parse an expression in parentheses. Recovers from errors

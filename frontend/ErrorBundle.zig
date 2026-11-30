@@ -127,9 +127,10 @@ fn findLineStart(source: []const u8, start: u32) u32 {
 
 fn renderRelevant(terminal: std.Io.Terminal, source: []const u8, span: Source.Span) !void {
     const output_start: usize = findLineStart(source, span.begin);
+    const end = span.begin + span.len;
 
     var line_start = output_start;
-    while (line_start <= span.end) {
+    while (line_start <= end) {
         const line_end = std.mem.findScalarPos(u8, source, line_start, '\n') orelse source.len;
         defer line_start = line_end + 1;
 
@@ -143,7 +144,7 @@ fn renderRelevant(terminal: std.Io.Terminal, source: []const u8, span: Source.Sp
             std.mem.findNonePos(u8, source, line_start, &std.ascii.whitespace) orelse line_start,
         );
 
-        const highlight_end = @min(span.end, line_start + line.len);
+        const highlight_end = @min(end, line_start + line.len);
 
         const spaces = highlight_start - line_start;
         try terminal.writer.splatByteAll(' ', spaces);
@@ -155,15 +156,15 @@ fn renderRelevant(terminal: std.Io.Terminal, source: []const u8, span: Source.Sp
             printed_caret = true;
         }
 
-        const last_line = line_end >= span.end;
+        const last_line = line_end >= end;
 
-        const tildas = if (span.len() > 1 and highlight_end != highlight_start)
+        const tildas = if (span.len > 1 and highlight_end != highlight_start)
             highlight_end - highlight_start - @intFromBool(printed_caret) - @intFromBool(last_line)
         else
             0;
         try terminal.writer.splatByteAll('~', tildas);
 
-        if (last_line and span.len() > 1) {
+        if (last_line and span.len > 1) {
             try terminal.writer.writeByte('^');
         }
 
