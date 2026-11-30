@@ -3,31 +3,25 @@ const builtin = @import("builtin");
 const frontend = @import("frontend");
 const cli = @import("cli.zig");
 
-var dump_buffer: [4096]u8 align(std.heap.page_size_min) = undefined;
+var buffer: [4096]u8 align(std.heap.page_size_min) = undefined;
 
 pub fn main(init: std.process.Init.Minimal) u8 {
     var allocator = switch (builtin.optimize) {
         .debug => std.heap.DebugAllocator(.{}){},
         .safe => std.heap.SafeAllocator.init(std.heap.page_allocator, .{}),
         else => struct {
-            pub fn allocator(self: @This()) std.mem.Allocator {
-                _ = self;
-                return std.heap.smp_allocator;
+            pub fn allocator(_: @This()) std.mem.Allocator {
+                return if (builtin.single_threaded) std.heap.brk_allocator else std.heap.smp_allocator;
             }
-            pub fn deinit(self: @This()) void {
-                _ = self;
-            }
+            pub fn deinit(_: @This()) void {}
         }{},
     };
 
     const gpa = allocator.allocator();
     defer _ = allocator.deinit();
 
-    var io_impl = std.Io.Threaded.init(gpa, .{
-        .argv0 = .init(init.args),
-        .environ = init.environ,
-    });
-    defer io_impl.deinit();
+    var io_impl = std.Io.Threaded.init(gpa, .{ .environ = init.environ });
+    defer if (!builtin.single_threaded) io_impl.deinit();
 
     const io = io_impl.io();
 
@@ -46,11 +40,11 @@ pub fn main(init: std.process.Init.Minimal) u8 {
 }
 
 fn printElapsed(comptime title: []const u8, from: std.Io.Timestamp, to: std.Io.Timestamp) void {
-    var buffer: [128]u8 = undefined;
-    var writer: std.Io.Writer = .fixed(&buffer);
+    var fmt_buffer: [128]u8 = undefined;
+    var writer: std.Io.Writer = .fixed(&fmt_buffer);
 
     const duration = from.durationTo(to);
-    duration.format(&writer) catch return;
+    duration.format(&writer) catch unreachable;
 
     std.log.info(title ++ "\t{s}", .{writer.buffered()});
 }
@@ -130,13 +124,13 @@ fn mainArgs(io: std.Io, gpa: std.mem.Allocator, args: cli.Args.Full) u8 {
     if (args.timings) printElapsed("parsing", start_time, end_time);
 
     if (args.ast_dump_path) |dump_path| {
-        dumpAstIntoFile(io, dump_path, source, tokens, ast) catch |err|
+        dumpAstIntoFile(io, dump_path, source, tokens, &ast) catch |err|
             std.log.err("failed to dump AST: {s}", .{@errorName(err)});
     }
 
     if (args.last_stage == .parser) {
         if (error_bundle.nonEmpty()) {
-            const stderr = io.lockStderr(&dump_buffer, null) catch
+            const stderr = io.lockStderr(&buffer, null) catch
                 // because nobody can cancel this
                 unreachable;
             defer io.unlockStderr();
@@ -149,7 +143,10 @@ fn mainArgs(io: std.Io, gpa: std.mem.Allocator, args: cli.Args.Full) u8 {
 
     // sema
 
-    var sema = frontend.Sema.init(gpa, source, tokens, ast, &error_bundle);
+    var sema = frontend.Sema.init(gpa, source, tokens, &ast, &error_bundle) catch |err| {
+        std.log.err("failed to initialize semantic analyser: {s}", .{@errorName(err)});
+        return 1;
+    };
     defer sema.deinit();
 
     start_time = clock.now(io);
@@ -162,7 +159,7 @@ fn mainArgs(io: std.Io, gpa: std.mem.Allocator, args: cli.Args.Full) u8 {
     if (args.timings) printElapsed("sema", start_time, end_time);
 
     if (error_bundle.nonEmpty()) {
-        const stderr = io.lockStderr(&dump_buffer, null) catch unreachable;
+        const stderr = io.lockStderr(&buffer, null) catch unreachable;
         defer io.unlockStderr();
 
         error_bundle.renderToTerminal(source, stderr.terminal()) catch {};
@@ -185,7 +182,7 @@ fn mainArgs(io: std.Io, gpa: std.mem.Allocator, args: cli.Args.Full) u8 {
 
     defer if (!args.emit_llvm) gpa.free(llvm_output_path);
 
-    var codegen = frontend.Codegen.init(gpa, source, tokens, ast);
+    var codegen = frontend.Codegen.init(gpa, source, tokens, &ast);
     defer codegen.deinit();
 
     start_time = clock.now(io);
@@ -203,7 +200,14 @@ fn mainArgs(io: std.Io, gpa: std.mem.Allocator, args: cli.Args.Full) u8 {
 
     // linking
 
-    const clang_argv: []const []const u8 = &.{ "clang", llvm_output_path, "libruntime/spl_runtime.c", "-o", args.output_path };
+    const clang_argv: []const []const u8 = &.{
+        "clang",
+        llvm_output_path,
+        "libruntime/spl_runtime.c",
+        "-pie",
+        "-o",
+        args.output_path,
+    };
 
     start_time = clock.now(io);
     const res = std.process.run(gpa, io, .{ .argv = clang_argv }) catch |err| {
@@ -265,7 +269,7 @@ fn dumpTokensIntoFile(
     const dump_file = try std.Io.Dir.cwd().createFile(io, dump_path, .{});
     defer dump_file.close(io);
 
-    var dump_writer = dump_file.writer(io, &dump_buffer);
+    var dump_writer = dump_file.writer(io, &buffer);
     dumpTokens(&dump_writer.interface, source, tokens) catch |err| {
         std.debug.assert(err == std.Io.Writer.Error.WriteFailed);
         return dump_writer.err.?;
@@ -299,10 +303,12 @@ fn dumpTokens(
             .kw_continue => "CONTINUE",
             .kw_true => "TRUE",
             .kw_false => "FALSE",
+            .kw_cast => "CAST",
             .kw_def => "DEF",
             .kw_extern => "EXTERN",
             .comma => "COMMA",
             .semi => "SEMI",
+            .colon => "COLON",
             .assign => "ASSIGN",
             .plus => "PLUS",
             .minus => "MINUS",
@@ -321,9 +327,11 @@ fn dumpTokens(
             .rparen => "RPAREN",
             .lbrace => "LBRACE",
             .rbrace => "RBRACE",
+            .string_literal => "STR",
             .err_invalid_character,
             .err_number_has_leading_zero,
             .err_unterminated_multiline_comment,
+            .err_unterminated_string_literal,
             => "ERROR",
         };
 
@@ -365,12 +373,12 @@ fn dumpAstIntoFile(
     dump_path: []const u8,
     source: frontend.Source,
     tokens: frontend.lex.TokenList.Slice,
-    ast: frontend.Ast,
+    ast: *const frontend.Ast,
 ) !void {
     const dump_file = try std.Io.Dir.cwd().createFile(io, dump_path, .{});
     defer dump_file.close(io);
 
-    var dump_writer = dump_file.writer(io, &dump_buffer);
+    var dump_writer = dump_file.writer(io, &buffer);
     dumpAst(&dump_writer.interface, source, tokens, ast) catch |err| {
         std.debug.assert(err == std.Io.Writer.Error.WriteFailed);
         return dump_writer.err.?;
@@ -382,7 +390,7 @@ fn dumpAst(
     writer: *std.Io.Writer,
     source: frontend.Source,
     tokens: frontend.lex.TokenList.Slice,
-    ast: frontend.Ast,
+    ast: *const frontend.Ast,
 ) std.Io.Writer.Error!void {
     var jws = std.json.Stringify{ .writer = writer, .options = .{ .whitespace = .indent_2 } };
     try dumpAstNode(&jws, source, tokens, ast, .root);
@@ -419,10 +427,10 @@ fn dumpAstNode(
     jws: *std.json.Stringify,
     source: frontend.Source,
     tokens: frontend.lex.TokenList.Slice,
-    ast: frontend.Ast,
+    ast: *const frontend.Ast,
     node_index: frontend.Ast.Node.Index,
 ) !void {
-    const node = ast.nodes.get(node_index.toU32());
+    const node = ast.node(node_index);
 
     try jws.beginObject();
 
@@ -431,8 +439,12 @@ fn dumpAstNode(
         .root => "Program",
         .var_decl => "Declare",
         .name_ref => "Ident",
-        .bool_literal => "BoolLiteral",
-        .number => "IntLiteral",
+        .literal => switch (tokens.items(.kind)[node.token]) {
+            .kw_false, .kw_true => "BoolLiteral",
+            .number => "IntLiteral",
+            .string_literal => "StringLiteral",
+            else => unreachable,
+        },
         .call => "Call",
         .fn_decl => "FuncDecl",
         .fn_proto => if (tokens.items(.kind)[node.token] == .kw_extern) "ExternDecl" else "FuncDecl",
@@ -446,6 +458,9 @@ fn dumpAstNode(
         .@"continue" => "Continue",
         .@"break" => "Break",
         .block => "Block",
+        .cast_explicit => "Cast",
+        .fn_param => "Param",
+        .cast_implicit => unreachable,
     });
 
     const loc = source.locationFromOffset(tokens.items(.offset)[node.token]);
@@ -464,8 +479,10 @@ fn dumpAstNode(
         .@"while" => {},
         .@"continue", .@"break" => {},
         .call => {},
+        .fn_param => {},
         .fn_decl, .fn_proto => {},
         .if_simple, .if_full => {},
+        .literal => {},
         .var_decl => {
             try jws.objectField("mut");
             try jws.write(tokens.items(.kind)[node.token] == .kw_var);
@@ -473,16 +490,6 @@ fn dumpAstNode(
         .name_ref => {
             try jws.objectField("name");
             try jws.write(source.tokenLiteral(tokens.get(node.token)));
-        },
-        .bool_literal => {
-            try jws.objectField("value");
-            try jws.write(tokens.items(.kind)[node.token] == .kw_true);
-        },
-        .number => {
-            try jws.objectField("value");
-            try jws.beginWriteRaw();
-            try jws.writer.writeAll(source.tokenLiteral(tokens.get(node.token)));
-            jws.endWriteRaw();
         },
         .unary => {
             try jws.objectField("op");
@@ -492,6 +499,8 @@ fn dumpAstNode(
             try jws.objectField("op");
             try jws.write(tokens.items(.kind)[node.token]);
         },
+        .cast_explicit => {},
+        .cast_implicit => unreachable,
     }
 
     try jws.objectField("elems");
@@ -500,8 +509,7 @@ fn dumpAstNode(
     switch (node.kind) {
         .recovery => {},
         .name_ref => {},
-        .bool_literal => {},
-        .number => {},
+        .literal => {},
         .@"continue" => {},
         .@"break" => {},
         .root => {
@@ -518,12 +526,15 @@ fn dumpAstNode(
                 try dumpAstNode(jws, source, tokens, ast, arg);
             }
         },
+        .fn_param => {
+            try dumpFakeIdent(jws, source, tokens, node.token);
+        },
         .fn_proto => {
             const proto_info = frontend.Ast.info.fnProto(ast, tokens, node_index);
 
             try dumpFakeIdent(jws, source, tokens, proto_info.name_token);
             for (proto_info.params) |param| {
-                try dumpFakeIdent(jws, source, tokens, param);
+                try dumpAstNode(jws, source, tokens, ast, param);
             }
         },
         .fn_decl => {
@@ -532,7 +543,7 @@ fn dumpAstNode(
 
             try dumpFakeIdent(jws, source, tokens, proto_info.name_token);
             for (proto_info.params) |param| {
-                try dumpFakeIdent(jws, source, tokens, param);
+                try dumpAstNode(jws, source, tokens, ast, param);
             }
             try dumpAstNode(jws, source, tokens, ast, body);
         },
@@ -559,24 +570,31 @@ fn dumpAstNode(
         },
         .var_decl => {
             try dumpFakeIdent(jws, source, tokens, node.token + 1);
-            try dumpAstNode(jws, source, tokens, ast, node.data.node);
+
+            _, const value = node.data.opt_node_and_node;
+            try dumpAstNode(jws, source, tokens, ast, value);
         },
-        .@"return" => {
-            try dumpAstNode(jws, source, tokens, ast, node.data.node);
+        .@"return" => if (node.data.opt_node.toIndex()) |child| {
+            try dumpAstNode(jws, source, tokens, ast, child);
         },
         .unary => {
             try dumpAstNode(jws, source, tokens, ast, node.data.node);
         },
         .binary => {
-            const lhs, const rhs = ast.nodeData(node_index).node_and_node;
+            const lhs, const rhs = node.data.node_and_node;
             try dumpAstNode(jws, source, tokens, ast, lhs);
             try dumpAstNode(jws, source, tokens, ast, rhs);
         },
         .assign => {
-            const dest, const src = ast.nodeData(node_index).node_and_node;
+            const dest, const src = node.data.node_and_node;
             try dumpAstNode(jws, source, tokens, ast, dest);
             try dumpAstNode(jws, source, tokens, ast, src);
         },
+        .cast_explicit => {
+            _, const arg = node.data.node_and_node;
+            try dumpAstNode(jws, source, tokens, ast, arg);
+        },
+        .cast_implicit => unreachable,
     }
 
     try jws.endArray();
