@@ -1,7 +1,7 @@
 {
   "$schema": "schemas/config.schema.json",
   "build": "",
-  "default_grammar": "3",
+  "default_grammar": "4",
   "versions": [1, 2, 3, 4, 5],
   "out_dir": "{root}/test/build",
   "stages": {

@@ -9,10 +9,14 @@ text: []const u8,
 
 pub const Span = struct {
     begin: u32,
-    end: u32,
+    len: u32,
 
-    pub fn len(self: Span) u32 {
-        return self.end - self.begin;
+    pub fn end(span: Span) u32 {
+        return span.begin + span.len;
+    }
+
+    pub fn fromRange(from: u32, until: u32) Span {
+        return .{ .begin = from, .len = until - from };
     }
 };
 
@@ -41,7 +45,7 @@ pub fn tokenLen(self: Self, token: lex.Token) u32 {
 }
 
 pub fn tokenLiteral(self: Self, token: lex.Token) []const u8 {
-    return self.text[token.offset..(token.offset + self.tokenLen(token))];
+    return self.text[token.offset..][0..self.tokenLen(token)];
 }
 
 pub fn lineIndexFromOffset(self: Self, offset: u32) u32 {
@@ -57,8 +61,5 @@ pub fn spanByToken(self: Self, token: lex.Token) Span {
 }
 
 pub fn spanByTokens(self: Self, first_token: lex.Token, last_token: lex.Token) Span {
-    return .{
-        .begin = first_token.offset,
-        .end = last_token.offset + self.tokenLen(last_token),
-    };
+    return .fromRange(first_token.offset, last_token.offset + self.tokenLen(last_token));
 }

@@ -7,7 +7,7 @@ pub fn build(b: *std.Build) void {
 
     const translate_c = b.dependency("translate_c", .{});
     const translator: Translator = .init(translate_c, .{
-        .c_source_file = b.path("frontend/c.h"),
+        .c_source_file = b.path("frontend/llvm.h"),
         .target = target,
         .optimize = optimize,
         .link_system_libs = &.{
@@ -28,9 +28,7 @@ pub fn build(b: *std.Build) void {
         .root_source_file = b.path("frontend/root.zig"),
         .target = target,
         .optimize = optimize,
-        .imports = &.{
-            .{ .name = "c", .module = translator.mod },
-        },
+        .imports = &.{.{ .name = "llvm", .module = translator.mod }},
     });
 
     const exe = b.addExecutable(.{
@@ -47,7 +45,7 @@ pub fn build(b: *std.Build) void {
 
     b.installArtifact(exe);
 
-    const run_step = b.step("run", "Run the app");
+    const run_step = b.step("run", "Run splc");
     const run_cmd = b.addRunArtifact(exe);
     run_step.dependOn(&run_cmd.step);
     run_cmd.step.dependOn(b.getInstallStep());

@@ -6,9 +6,12 @@
   ],
   "stages": [
     "lexer",
-    "parser"
+    "parser",
+    "llvm",
+    "compiler",
+    "run"
   ],
   "exit": {
-    "parser": "nonzero"
+    "run": 42
   }
 }

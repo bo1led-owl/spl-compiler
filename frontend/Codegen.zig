@@ -1,7 +1,7 @@
 const Self = @This();
 
 const std = @import("std");
-const c = @import("c");
+const llvm = @import("llvm");
 
 const Source = @import("Source.zig");
 const Ast = @import("Ast.zig");
@@ -21,36 +21,30 @@ gpa: std.mem.Allocator,
 
 source: Source,
 tokens: lex.TokenList.Slice,
-ast: Ast,
+ast: *const Ast,
 
-context: c.LLVMContextRef,
-module: c.LLVMModuleRef,
-builder: c.LLVMBuilderRef,
-function: c.LLVMValueRef,
+context: llvm.LLVMContextRef,
+module: llvm.LLVMModuleRef,
+builder: llvm.LLVMBuilderRef,
+function: llvm.LLVMValueRef,
 
-// saved to reuse
-i64Type: c.LLVMTypeRef,
-zero: c.LLVMValueRef,
-
-declarations: std.StringHashMapUnmanaged(c.LLVMValueRef),
+declarations: std.StringHashMapUnmanaged(llvm.LLVMValueRef),
 
 loop_stack: std.ArrayList(struct {
-    header: c.LLVMBasicBlockRef,
-    exit_block: c.LLVMBasicBlockRef,
+    header: llvm.LLVMBasicBlockRef,
+    exit_block: llvm.LLVMBasicBlockRef,
 }),
 
 pub fn init(
     gpa: std.mem.Allocator,
     source: Source,
     tokens: lex.TokenList.Slice,
-    ast: Ast,
+    ast: *const Ast,
 ) Self {
-    const context = c.LLVMContextCreate();
-    const module = c.LLVMModuleCreateWithName("spl"); // "spl" may be replaced with actual filename
-    const builder = c.LLVMCreateBuilderInContext(context);
+    const context = llvm.LLVMContextCreate();
+    const module = llvm.LLVMModuleCreateWithName("spl"); // "spl" may be replaced with actual filename
+    const builder = llvm.LLVMCreateBuilderInContext(context);
 
-    const i64Type = c.LLVMInt64TypeInContext(context);
-    const zero = c.LLVMConstInt(i64Type, 0, @intFromBool(false));
     return .{
         .gpa = gpa,
 
@@ -58,8 +52,6 @@ pub fn init(
         .tokens = tokens,
         .ast = ast,
 
-        .i64Type = i64Type,
-        .zero = zero,
         .context = context,
         .module = module,
         .builder = builder,
@@ -71,56 +63,56 @@ pub fn init(
 }
 
 pub fn deinit(self: *Self) void {
-    c.LLVMDisposeBuilder(self.builder);
-    c.LLVMDisposeModule(self.module);
-    c.LLVMContextDispose(self.context);
+    llvm.LLVMDisposeBuilder(self.builder);
+    llvm.LLVMDisposeModule(self.module);
+    llvm.LLVMContextDispose(self.context);
     self.declarations.deinit(self.gpa);
     self.loop_stack.deinit(self.gpa);
     self.* = undefined;
 }
 
 pub fn run(self: *Self, output_file: [:0]const u8, options: Options) !void {
-    _ = c.LLVMInitializeX86TargetInfo();
-    _ = c.LLVMInitializeX86Target();
-    _ = c.LLVMInitializeX86TargetMC();
-    _ = c.LLVMInitializeX86AsmPrinter();
+    _ = llvm.LLVMInitializeX86TargetInfo();
+    _ = llvm.LLVMInitializeX86Target();
+    _ = llvm.LLVMInitializeX86TargetMC();
+    _ = llvm.LLVMInitializeX86AsmPrinter();
 
     const triple = "x86_64-unknown-linux-gnu";
-    c.LLVMSetTarget(self.module, triple);
+    llvm.LLVMSetTarget(self.module, triple);
 
-    var target: c.LLVMTargetRef = undefined;
+    var target: llvm.LLVMTargetRef = undefined;
     try checkLlvmBool(
-        c.LLVMGetTargetFromTriple,
+        llvm.LLVMGetTargetFromTriple,
         .{ triple, &target },
         Error.FailedToGetTarget,
     );
 
-    const target_machine = c.LLVMCreateTargetMachine(
+    const target_machine = llvm.LLVMCreateTargetMachine(
         target,
         triple,
         "x86-64",
         "",
-        c.LLVMCodeGenLevelDefault,
-        c.LLVMRelocDefault,
-        c.LLVMCodeModelDefault,
+        llvm.LLVMCodeGenLevelDefault,
+        llvm.LLVMRelocPIC,
+        llvm.LLVMCodeModelDefault,
     );
-    defer c.LLVMDisposeTargetMachine(target_machine);
+    defer llvm.LLVMDisposeTargetMachine(target_machine);
 
-    const data_layout = c.LLVMCreateTargetDataLayout(target_machine);
-    c.LLVMSetModuleDataLayout(self.module, data_layout);
+    const data_layout = llvm.LLVMCreateTargetDataLayout(target_machine);
+    llvm.LLVMSetModuleDataLayout(self.module, data_layout);
 
     _ = try self.gen(.root);
 
     if (options.emit_llvm) {
         try checkLlvmBool(
-            c.LLVMPrintModuleToFile,
+            llvm.LLVMPrintModuleToFile,
             .{ self.module, output_file },
             Error.FailedToDumpIr,
         );
     } else {
         try checkLlvmBool(
-            c.LLVMTargetMachineEmitToFile,
-            .{ target_machine, self.module, output_file, c.LLVMObjectFile },
+            llvm.LLVMTargetMachineEmitToFile,
+            .{ target_machine, self.module, output_file, llvm.LLVMObjectFile },
             Error.FailedToEmitObjectFile,
         );
     }
@@ -128,31 +120,51 @@ pub fn run(self: *Self, output_file: [:0]const u8, options: Options) !void {
 
 fn checkLlvmBool(comptime function: anytype, args: anytype, err: anyerror) !void {
     var err_msg: [*c]u8 = undefined;
-    const result: c.LLVMBool = @call(.auto, function, args ++ .{&err_msg});
+    const result: llvm.LLVMBool = @call(.auto, function, args ++ .{&err_msg});
     if (result != 0) {
         std.log.warn("LLVM error message: {s}", .{err_msg});
-        c.LLVMDisposeMessage(@ptrCast(err_msg));
+        llvm.LLVMDisposeMessage(@ptrCast(err_msg));
         return err;
     }
 }
 
-fn getCurrentBlock(self: Self) c.LLVMBasicBlockRef {
-    return c.LLVMGetInsertBlock(self.builder);
+fn getCurrentBlock(self: Self) llvm.LLVMBasicBlockRef {
+    return llvm.LLVMGetInsertBlock(self.builder);
 }
 
-fn newBasicBlock(self: *Self, name: [*:0]const u8) c.LLVMBasicBlockRef {
-    return c.LLVMAppendBasicBlock(self.function, name);
+fn newBasicBlock(self: *Self, name: [*:0]const u8) llvm.LLVMBasicBlockRef {
+    return llvm.LLVMAppendBasicBlock(self.function, name);
 }
 
-fn positionBuilderAtEnd(self: *Self, bb: c.LLVMBasicBlockRef) void {
-    c.LLVMPositionBuilderAtEnd(self.builder, bb);
+fn positionBuilderAtEnd(self: *Self, bb: llvm.LLVMBasicBlockRef) void {
+    llvm.LLVMPositionBuilderAtEnd(self.builder, bb);
+}
+
+fn translateType(self: *Self, ast_ty: Ast.Type) llvm.LLVMTypeRef {
+    return switch (ast_ty) {
+        .bool => llvm.LLVMInt1TypeInContext(self.context),
+        .int8 => llvm.LLVMInt8TypeInContext(self.context),
+        .int16 => llvm.LLVMInt16TypeInContext(self.context),
+        .int32 => llvm.LLVMInt32TypeInContext(self.context),
+        .int64 => llvm.LLVMInt64TypeInContext(self.context),
+        .void => llvm.LLVMVoidTypeInContext(self.context),
+        .string => llvm.LLVMPointerTypeInContext(self.context, 0),
+        .invalid => unreachable,
+    };
 }
 
 const GenResult = struct {
-    value: c.LLVMValueRef = null,
-    is_terminator: bool = false,
+    value: llvm.LLVMValueRef = null,
+    terminator: ?Terminator = null,
 
-    pub const terminator: GenResult = .{ .is_terminator = true };
+    pub fn isTerminator(res: GenResult) bool {
+        return res.terminator != null;
+    }
+
+    pub const Terminator = enum { regular, @"return" };
+
+    pub const regular_terminator: GenResult = .{ .terminator = .regular };
+    pub const @"return": GenResult = .{ .terminator = .@"return" };
 };
 
 fn gen(self: *Self, node_index: Ast.Node.Index) !GenResult {
@@ -181,22 +193,27 @@ fn gen(self: *Self, node_index: Ast.Node.Index) !GenResult {
 
             return .{};
         },
+        .fn_param => unreachable, // nothing to do
         .fn_proto => {
             const info = Ast.info.fnProto(self.ast, self.tokens, node_index);
 
-            const param_types = try self.gpa.alloc(c.LLVMTypeRef, info.params.len);
+            const ret_type = self.translateType(self.ast.nodeType(node_index));
+
+            const param_types = try self.gpa.alloc(llvm.LLVMTypeRef, info.params.len);
             defer self.gpa.free(param_types);
 
-            @memset(param_types, self.i64Type);
+            for (info.params, 0..) |param, i| {
+                param_types[i] = self.translateType(self.ast.nodeType(param));
+            }
 
             const name = self.source.tokenLiteral(self.tokens.get(info.name_token));
             const null_terminated_name = try self.gpa.dupeSentinel(u8, name, 0);
             defer self.gpa.free(null_terminated_name);
 
-            const function = c.LLVMAddFunction(
+            const function = llvm.LLVMAddFunction(
                 self.module,
                 null_terminated_name,
-                c.LLVMFunctionType(self.i64Type, @ptrCast(param_types), @intCast(info.params.len), @intFromBool(false)),
+                llvm.LLVMFunctionType(ret_type, @ptrCast(param_types), @intCast(info.params.len), @intFromBool(false)),
             );
 
             try self.declarations.put(self.gpa, name, function);
@@ -210,32 +227,41 @@ fn gen(self: *Self, node_index: Ast.Node.Index) !GenResult {
             const fn_name = self.source.tokenLiteral(self.tokens.get(proto_info.name_token));
             self.function = self.declarations.get(fn_name).?;
 
+            if (!std.mem.eql(u8, fn_name, "main")) {
+                _ = llvm.LLVMSetLinkage(self.function, llvm.LLVMPrivateLinkage);
+            }
+
             const entry = self.newBasicBlock("entry");
             self.positionBuilderAtEnd(entry);
 
             for (proto_info.params, 0..) |param, i| {
-                const name = self.source.tokenLiteral(self.tokens.get(param));
+                const name = self.source.tokenLiteral(self.tokens.get(self.ast.nodeToken(param)));
 
-                const alloca = c.LLVMBuildAlloca(self.builder, self.i64Type, "");
+                const ty = self.translateType(self.ast.nodeType(param));
+
+                const alloca = llvm.LLVMBuildAlloca(self.builder, ty, "");
                 try self.declarations.put(self.gpa, name, alloca);
 
-                _ = c.LLVMBuildStore(self.builder, c.LLVMGetParam(self.function, @intCast(i)), alloca);
+                _ = llvm.LLVMBuildStore(self.builder, llvm.LLVMGetParam(self.function, @intCast(i)), alloca);
 
                 try self.declarations.put(self.gpa, name, alloca);
             }
 
-            _ = try self.gen(body);
+            const body_res = try self.gen(body);
+            if (self.ast.nodeType(node_index) == .void and body_res.terminator != .@"return") {
+                _ = llvm.LLVMBuildRetVoid(self.builder);
+            }
 
             return .{};
         },
         .block => {
-            var seen_terminator = false;
+            var terminator_kind: ?GenResult.Terminator = null;
             for (self.ast.extractExtras(self.ast.nodeData(node_index).extra_range)) |i| {
                 const info = try self.gen(@fromBackingInt(i));
-                seen_terminator |= info.is_terminator;
+                terminator_kind = info.terminator;
             }
 
-            return .{ .is_terminator = seen_terminator };
+            return .{ .terminator = terminator_kind };
         },
         .if_simple, .if_full => {
             const then_block = self.newBasicBlock("");
@@ -247,30 +273,29 @@ fn gen(self: *Self, node_index: Ast.Node.Index) !GenResult {
             self.positionBuilderAtEnd(then_block);
             const then_info = try self.gen(info.then_node);
 
-            var meet_block: c.LLVMBasicBlockRef = null;
-            if (!then_info.is_terminator) {
+            var meet_block: llvm.LLVMBasicBlockRef = null;
+            if (!then_info.isTerminator()) {
                 if (meet_block == null) {
                     meet_block = self.newBasicBlock("");
                 }
-                _ = c.LLVMBuildBr(self.builder, meet_block);
+                _ = llvm.LLVMBuildBr(self.builder, meet_block);
             }
 
             const else_block = if (info.else_node.toIndex()) |else_node| else_present: {
                 const else_block = self.newBasicBlock("");
                 self.positionBuilderAtEnd(else_block);
                 const else_info = try self.gen(else_node);
-                if (!else_info.is_terminator) {
-                    _ = c.LLVMBuildBr(self.builder, meet_block);
+                if (!else_info.isTerminator()) {
+                    _ = llvm.LLVMBuildBr(self.builder, meet_block);
                 }
                 break :else_present else_block;
             } else null;
 
             self.positionBuilderAtEnd(header);
-            const icmp = c.LLVMBuildICmp(self.builder, c.LLVMIntNE, cond, self.zero, "");
 
-            _ = c.LLVMBuildCondBr(
+            _ = llvm.LLVMBuildCondBr(
                 self.builder,
-                icmp,
+                cond,
                 then_block,
                 else_block orelse meet: {
                     if (meet_block == null) {
@@ -291,12 +316,11 @@ fn gen(self: *Self, node_index: Ast.Node.Index) !GenResult {
             const exit_block = self.newBasicBlock("");
 
             // link current block to header
-            _ = c.LLVMBuildBr(self.builder, header);
+            _ = llvm.LLVMBuildBr(self.builder, header);
 
             self.positionBuilderAtEnd(header);
             const cond = (try self.gen(cond_node)).value;
-            const icmp = c.LLVMBuildICmp(self.builder, c.LLVMIntNE, cond, self.zero, "");
-            _ = c.LLVMBuildCondBr(self.builder, icmp, body, exit_block);
+            _ = llvm.LLVMBuildCondBr(self.builder, cond, body, exit_block);
 
             try self.loop_stack.append(self.gpa, .{
                 .header = header,
@@ -305,8 +329,8 @@ fn gen(self: *Self, node_index: Ast.Node.Index) !GenResult {
 
             self.positionBuilderAtEnd(body);
             const body_info = try self.gen(body_node);
-            if (!body_info.is_terminator) {
-                _ = c.LLVMBuildBr(self.builder, header);
+            if (!body_info.isTerminator()) {
+                _ = llvm.LLVMBuildBr(self.builder, header);
             }
 
             _ = self.loop_stack.pop();
@@ -316,30 +340,62 @@ fn gen(self: *Self, node_index: Ast.Node.Index) !GenResult {
         },
         .@"continue" => {
             const header = self.loop_stack.last().?.header;
-            _ = c.LLVMBuildBr(self.builder, header);
-            return .terminator;
+            _ = llvm.LLVMBuildBr(self.builder, header);
+            return .regular_terminator;
         },
         .@"break" => {
             const exit_block = self.loop_stack.last().?.exit_block;
-            _ = c.LLVMBuildBr(self.builder, exit_block);
-            return .terminator;
+            _ = llvm.LLVMBuildBr(self.builder, exit_block);
+            return .regular_terminator;
         },
         .var_decl => {
             const info = Ast.info.varDecl(self.ast, node_index);
             const name = self.source.tokenLiteral(self.tokens.get(info.name_token));
+            const ty = self.translateType(self.ast.nodeType(node_index));
 
-            const alloca = c.LLVMBuildAlloca(self.builder, self.i64Type, "");
+            const alloca = llvm.LLVMBuildAlloca(self.builder, ty, "");
             try self.declarations.put(self.gpa, name, alloca);
 
             const value = (try self.gen(info.init_expr)).value;
-            _ = c.LLVMBuildStore(self.builder, value, alloca);
+            _ = llvm.LLVMBuildStore(self.builder, value, alloca);
 
             return .{};
+        },
+        .cast_explicit, .cast_implicit => |c| {
+            const child = if (c == .cast_explicit)
+                self.ast.nodeData(node_index).node_and_node.@"1"
+            else
+                self.ast.nodeData(node_index).node;
+
+            const child_value = (try self.gen(child)).value;
+
+            const to = self.ast.nodeType(node_index);
+            const from = self.ast.nodeType(child);
+
+            const trivial_cast = (to == from);
+            const int_to_bool = (to == .bool and from.isInt());
+            const bool_to_int = (to.isInt() and from == .bool);
+            const int_trunc = (to.isInt() and from.isInt() and to.compare(from) == .lt);
+            const int_ext = (to.isInt() and from.isInt() and to.compare(from) == .gt);
+
+            const res =
+                if (trivial_cast)
+                    child_value
+                else if (int_to_bool or int_trunc)
+                    llvm.LLVMBuildTrunc(self.builder, child_value, self.translateType(to), "")
+                else if (bool_to_int)
+                    llvm.LLVMBuildZExt(self.builder, child_value, self.translateType(to), "")
+                else if (int_ext)
+                    llvm.LLVMBuildSExt(self.builder, child_value, self.translateType(to), "")
+                else
+                    unreachable;
+
+            return .{ .value = res };
         },
         .call => {
             const info = Ast.info.call(self.ast, node_index);
 
-            var args = try self.gpa.alloc(c.LLVMValueRef, info.args.len);
+            var args = try self.gpa.alloc(llvm.LLVMValueRef, info.args.len);
             defer self.gpa.free(args);
 
             for (info.args, 0..) |arg, i| {
@@ -347,9 +403,9 @@ fn gen(self: *Self, node_index: Ast.Node.Index) !GenResult {
             }
 
             const callee = (try self.gen(info.callee)).value;
-            return .{ .value = c.LLVMBuildCall2(
+            return .{ .value = llvm.LLVMBuildCall2(
                 self.builder,
-                c.LLVMGlobalGetValueType(callee),
+                llvm.LLVMGlobalGetValueType(callee),
                 callee,
                 @ptrCast(args),
                 @intCast(info.args.len),
@@ -360,40 +416,81 @@ fn gen(self: *Self, node_index: Ast.Node.Index) !GenResult {
             const name = self.source.tokenLiteral(self.tokens.get(self.ast.nodeToken(node_index)));
             const declaration = self.declarations.get(name).?;
 
-            const is_alloca = c.LLVMIsAAllocaInst(declaration) != null;
+            const is_alloca = llvm.LLVMIsAAllocaInst(declaration) != null;
             if (is_alloca) {
-                return .{ .value = c.LLVMBuildLoad2(self.builder, self.i64Type, declaration, "") };
+                return .{ .value = llvm.LLVMBuildLoad2(
+                    self.builder,
+                    self.translateType(self.ast.nodeType(node_index)),
+                    declaration,
+                    "",
+                ) };
             } else {
-                std.debug.assert(c.LLVMIsAFunction(declaration) != null);
+                std.debug.assert(llvm.LLVMIsAFunction(declaration) != null);
                 return .{ .value = declaration };
             }
         },
-        .bool_literal => {
-            const value = self.tokens.items(.kind)[self.ast.nodeToken(node_index)] == .kw_true;
-            return .{ .value = c.LLVMConstInt(self.i64Type, @intFromBool(value), @intFromBool(false)) };
-        },
-        .number => {
-            const literal = self.source.tokenLiteral(self.tokens.get(self.ast.nodeToken(node_index)));
-            const value = std.fmt.parseUnsigned(u64, literal, 10) catch unreachable;
-            return .{ .value = c.LLVMConstInt(self.i64Type, value, @intFromBool(false)) };
+        .literal => {
+            const token = self.tokens.get(self.ast.nodeToken(node_index));
+            switch (token.kind) {
+                .kw_false, .kw_true => |k| {
+                    const value = k == .kw_true;
+                    return .{ .value = llvm.LLVMConstInt(
+                        self.translateType(.bool),
+                        @intFromBool(value),
+                        @intFromBool(false),
+                    ) };
+                },
+                .number => {
+                    const literal = self.source.tokenLiteral(self.tokens.get(self.ast.nodeToken(node_index)));
+                    const value = std.fmt.parseUnsigned(u64, literal, 10) catch unreachable;
+                    return .{ .value = llvm.LLVMConstInt(
+                        self.translateType(self.ast.nodeType(node_index)),
+                        value,
+                        @intFromBool(false),
+                    ) };
+                },
+                .string_literal => {
+                    var string: std.ArrayList(u8) = .empty;
+                    defer string.deinit(self.gpa);
+
+                    var iter = lex.StringLiteralIterator{
+                        .offset = self.tokens.items(.offset)[self.ast.nodeToken(node_index)],
+                    };
+                    while (iter.next(self.source.text) catch unreachable) |c| {
+                        try string.append(self.gpa, c);
+                    }
+                    try string.append(self.gpa, 0);
+
+                    const ptr = llvm.LLVMBuildGlobalStringPtr(
+                        self.builder,
+                        string.items.ptr,
+                        "",
+                    );
+
+                    return .{ .value = ptr };
+                },
+                else => unreachable,
+            }
         },
         .@"return" => {
-            const value = (try self.gen(self.ast.nodeData(node_index).node)).value;
-            _ = c.LLVMBuildRet(self.builder, value);
-            return .terminator;
+            if (self.ast.nodeData(node_index).opt_node.toIndex()) |ret_expr| {
+                const value = (try self.gen(ret_expr)).value;
+                _ = llvm.LLVMBuildRet(self.builder, value);
+            } else {
+                _ = llvm.LLVMBuildRetVoid(self.builder);
+            }
+
+            return .@"return";
         },
         .unary => {
             const value = (try self.gen(self.ast.nodeData(node_index).node)).value;
 
             const token_kind = self.tokens.items(.kind)[self.ast.nodeToken(node_index)];
-            switch (token_kind) {
-                .minus => return .{ .value = c.LLVMBuildNeg(self.builder, value, "") },
-                .bang => {
-                    const cmp = c.LLVMBuildICmp(self.builder, c.LLVMIntEQ, value, self.zero, "");
-                    return .{ .value = c.LLVMBuildZExt(self.builder, cmp, self.i64Type, "") };
-                },
+            return .{ .value = switch (token_kind) {
+                .minus => llvm.LLVMBuildNeg(self.builder, value, ""),
+                .bang => llvm.LLVMBuildNot(self.builder, value, ""),
                 else => unreachable,
-            }
+            } };
         },
         .binary => {
             const lhs_index, const rhs_index = self.ast.nodeData(node_index).node_and_node;
@@ -404,26 +501,69 @@ fn gen(self: *Self, node_index: Ast.Node.Index) !GenResult {
                 .plus, .minus, .asterisk, .slash => {
                     const rhs = (try self.gen(rhs_index)).value;
                     return .{ .value = switch (token_kind) {
-                        .plus => c.LLVMBuildAdd(self.builder, lhs, rhs, ""),
-                        .minus => c.LLVMBuildSub(self.builder, lhs, rhs, ""),
-                        .asterisk => c.LLVMBuildMul(self.builder, lhs, rhs, ""),
-                        .slash => c.LLVMBuildSDiv(self.builder, lhs, rhs, ""),
+                        .plus => llvm.LLVMBuildAdd(self.builder, lhs, rhs, ""),
+                        .minus => llvm.LLVMBuildSub(self.builder, lhs, rhs, ""),
+                        .asterisk => llvm.LLVMBuildMul(self.builder, lhs, rhs, ""),
+                        .slash => llvm.LLVMBuildSDiv(self.builder, lhs, rhs, ""),
                         else => unreachable,
                     } };
                 },
-                .eq, .ne, .lt, .gt, .le, .ge => {
+                .eq, .ne => {
                     const rhs = (try self.gen(rhs_index)).value;
-                    const pred: c.LLVMIntPredicate = switch (token_kind) {
-                        .eq => c.LLVMIntEQ,
-                        .ne => c.LLVMIntNE,
-                        .lt => c.LLVMIntSLT,
-                        .le => c.LLVMIntSLE,
-                        .gt => c.LLVMIntSGT,
-                        .ge => c.LLVMIntSGE,
+                    const operand_type = self.ast.nodeType(lhs_index);
+                    std.debug.assert(operand_type == self.ast.nodeType(rhs_index));
+
+                    const pred: llvm.LLVMIntPredicate =
+                        if (token_kind == .eq) llvm.LLVMIntEQ else llvm.LLVMIntNE;
+
+                    if (operand_type != .string) {
+                        return .{ .value = llvm.LLVMBuildICmp(self.builder, pred, lhs, rhs, "") };
+                    } else {
+                        const strcmp = self.declarations.get("strcmp") orelse put: {
+                            const ptr_ty = llvm.LLVMPointerTypeInContext(self.context, 0);
+                            const strcmp = llvm.LLVMAddFunction(
+                                self.module,
+                                "strcmp",
+                                llvm.LLVMFunctionType(
+                                    llvm.LLVMInt64TypeInContext(self.context),
+                                    @ptrCast(@constCast(&[2]llvm.LLVMTypeRef{ ptr_ty, ptr_ty })),
+                                    2,
+                                    @intFromBool(false),
+                                ),
+                            );
+
+                            try self.declarations.put(self.gpa, "strcmp", strcmp);
+                            break :put strcmp;
+                        };
+
+                        const strcmp_res = llvm.LLVMBuildCall2(
+                            self.builder,
+                            llvm.LLVMGlobalGetValueType(strcmp),
+                            strcmp,
+                            @ptrCast(@constCast(&[2]llvm.LLVMValueRef{ lhs, rhs })),
+                            2,
+                            "",
+                        );
+
+                        return .{ .value = llvm.LLVMBuildICmp(
+                            self.builder,
+                            pred,
+                            strcmp_res,
+                            llvm.LLVMConstInt(llvm.LLVMInt32TypeInContext(self.context), 0, @intFromBool(false)),
+                            "",
+                        ) };
+                    }
+                },
+                .lt, .gt, .le, .ge => {
+                    const rhs = (try self.gen(rhs_index)).value;
+                    const pred: llvm.LLVMIntPredicate = switch (token_kind) {
+                        .lt => llvm.LLVMIntSLT,
+                        .le => llvm.LLVMIntSLE,
+                        .gt => llvm.LLVMIntSGT,
+                        .ge => llvm.LLVMIntSGE,
                         else => unreachable,
                     };
-                    const cmp = c.LLVMBuildICmp(self.builder, pred, lhs, rhs, "");
-                    return .{ .value = c.LLVMBuildZExt(self.builder, cmp, self.i64Type, "") };
+                    return .{ .value = llvm.LLVMBuildICmp(self.builder, pred, lhs, rhs, "") };
                 },
                 .logical_and, .logical_or => {
                     const lhs_block = self.getCurrentBlock();
@@ -431,27 +571,25 @@ fn gen(self: *Self, node_index: Ast.Node.Index) !GenResult {
                     const rhs_block = self.newBasicBlock("");
                     const next_block = self.newBasicBlock("");
 
-                    const pred: c.LLVMIntPredicate = if (token_kind == .logical_and) c.LLVMIntEQ else c.LLVMIntNE;
-                    const icmp = c.LLVMBuildICmp(self.builder, pred, lhs, self.zero, "");
-                    _ = c.LLVMBuildCondBr(self.builder, icmp, next_block, rhs_block);
+                    _ = llvm.LLVMBuildCondBr(self.builder, lhs, next_block, rhs_block);
 
                     self.positionBuilderAtEnd(rhs_block);
                     const rhs = (try self.gen(rhs_index)).value;
-                    _ = c.LLVMBuildBr(self.builder, next_block);
+                    _ = llvm.LLVMBuildBr(self.builder, next_block);
 
                     self.positionBuilderAtEnd(next_block);
-                    const res = c.LLVMBuildPhi(self.builder, self.i64Type, "");
+                    const res = llvm.LLVMBuildPhi(self.builder, self.translateType(.bool), "");
 
-                    var incoming_values: [2]c.LLVMValueRef = .{
-                        c.LLVMConstInt(
-                            self.i64Type,
+                    var incoming_values: [2]llvm.LLVMValueRef = .{
+                        llvm.LLVMConstInt(
+                            self.translateType(.bool),
                             @intFromBool(token_kind == .logical_or),
                             @intFromBool(false),
                         ),
                         rhs,
                     };
-                    var incoming_blocks: [2]c.LLVMBasicBlockRef = .{ lhs_block, rhs_block };
-                    c.LLVMAddIncoming(res, @ptrCast(&incoming_values), @ptrCast(&incoming_blocks), 2);
+                    var incoming_blocks: [2]llvm.LLVMBasicBlockRef = .{ lhs_block, rhs_block };
+                    llvm.LLVMAddIncoming(res, @ptrCast(&incoming_values), @ptrCast(&incoming_blocks), 2);
 
                     return .{ .value = res };
                 },
@@ -462,13 +600,13 @@ fn gen(self: *Self, node_index: Ast.Node.Index) !GenResult {
             const dest_index, const src_index = self.ast.nodeData(node_index).node_and_node;
             const dest = self.genStorable(dest_index);
             const src = (try self.gen(src_index)).value;
-            _ = c.LLVMBuildStore(self.builder, src, dest);
+            _ = llvm.LLVMBuildStore(self.builder, src, dest);
             return .{};
         },
     }
 }
 
-fn genStorable(self: *Self, node_index: Ast.Node.Index) c.LLVMValueRef {
+fn genStorable(self: *Self, node_index: Ast.Node.Index) llvm.LLVMValueRef {
     // to be extended when structs and arrays are added
     switch (self.ast.nodeKind(node_index)) {
         .name_ref => {
@@ -478,8 +616,8 @@ fn genStorable(self: *Self, node_index: Ast.Node.Index) c.LLVMValueRef {
         .recovery,
         .root,
         .var_decl,
-        .number,
         .@"return",
+        .literal,
         .unary,
         .binary,
         .assign,
@@ -487,12 +625,14 @@ fn genStorable(self: *Self, node_index: Ast.Node.Index) c.LLVMValueRef {
         .@"continue",
         .@"while",
         .block,
-        .bool_literal,
         .if_full,
         .if_simple,
         .call,
         .fn_decl,
         .fn_proto,
+        .fn_param,
+        .cast_implicit,
+        .cast_explicit,
         => unreachable,
     }
 }

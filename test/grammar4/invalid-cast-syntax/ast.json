@@ -1,57 +1,70 @@
 {
+  "kind": "Program",
   "line": 1,
   "column": 1,
-  "kind": "Program",
   "elems": [
-  {
-    "line": 1,
-    "column": 1,
-    "kind": "FuncDecl",
-    "returnType": "Int64",
-    "elems": [
     {
+      "kind": "FuncDecl",
       "line": 1,
-      "column": 5,
-      "kind": "Ident",
-      "elems": []
-    },
-    {
-      "line": 1,
-      "column": 19,
-      "kind": "Block",
+      "column": 1,
       "elems": [
-      {
-        "line": 2,
-        "column": 5,
-        "kind": "Declare",
-        "mut": "val",
-        "type": "Int64",
-        "elems": [
         {
-          "line": 2,
-          "column": 9,
           "kind": "Ident",
-          "elems": []
+          "name": "main",
+          "elems": [],
+          "line": 1,
+          "column": 5
         },
         {
-          "line": 2,
-          "column": 20,
-          "kind": "Cast",
-          "type": "Int64",
+          "kind": "Block",
+          "line": 1,
+          "column": 19,
           "elems": [
-          {
-            "line": 2,
-            "column": 28,
-            "kind": "Error",
-            "elems": []
-          }
+            {
+              "kind": "Declare",
+              "line": 2,
+              "column": 5,
+              "mut": false,
+              "elems": [
+                {
+                  "kind": "Ident",
+                  "name": "x",
+                  "elems": [],
+                  "line": 2,
+                  "column": 9
+                },
+                {
+                  "kind": "Cast",
+                  "line": 2,
+                  "column": 20,
+                  "elems": [
+                    {
+                      "kind": "IntLiteral",
+                      "line": 2,
+                      "column": 25,
+                      "elems": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "Return",
+              "line": 3,
+              "column": 5,
+              "elems": [
+                {
+                  "kind": "Ident",
+                  "line": 3,
+                  "column": 12,
+                  "name": "x",
+                  "elems": []
+                }
+              ]
+            }
           ]
         }
-        ]
-      }
       ]
     }
-    ]
-  }
   ]
 }

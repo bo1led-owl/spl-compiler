@@ -18,7 +18,7 @@ pub const help_msg =
 ++ "\n";
 
 pub const Args = union(enum) {
-    pub const Stage = enum(u8) {
+    pub const Stage = enum {
         lexer,
         parser,
         sema,
