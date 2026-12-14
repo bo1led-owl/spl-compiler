@@ -206,7 +206,8 @@ fn visitNode(self: *Self, node_index: Ast.Node.Index) ErrorBundle.ReportError!No
         .recovery => return .assignable,
         .cast_implicit => unreachable, // nodes should not be visited twice
         .root => {
-            const body: []const Ast.Node.Index = @ptrCast(self.ast.extractExtras(self.ast.nodeData(node_index).extra_range));
+            const body: []const Ast.Node.Index =
+                @ptrCast(self.ast.extractExtras(self.ast.nodeData(node_index).extra_range));
 
             for (body) |func| {
                 switch (self.ast.nodeKind(func)) {
