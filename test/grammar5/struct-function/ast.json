@@ -1,338 +1,377 @@
 {
+  "kind": "Program",
   "line": 1,
   "column": 1,
-  "kind": "Program",
   "elems": [
-  {
-    "line": 1,
-    "column": 1,
-    "kind": "StructDecl",
-    "elems": [
     {
+      "kind": "StructDecl",
       "line": 1,
       "column": 8,
-      "kind": "Ident",
-      "elems": []
-    },
-    {
-      "line": 2,
-      "column": 5,
-      "kind": "Declare",
-      "mut": "val",
-      "type": "Int64",
       "elems": [
-      {
-        "line": 2,
-        "column": 5,
-        "kind": "Ident",
-        "elems": []
-      }
-      ]
-    },
-    {
-      "line": 3,
-      "column": 5,
-      "kind": "Declare",
-      "mut": "val",
-      "type": "Int64",
-      "elems": [
-      {
-        "line": 3,
-        "column": 5,
-        "kind": "Ident",
-        "elems": []
-      }
-      ]
-    }
-    ]
-  },
-  {
-    "line": 6,
-    "column": 1,
-    "kind": "FuncDecl",
-    "returnType": "Point",
-    "elems": [
-    {
-      "line": 6,
-      "column": 5,
-      "kind": "Ident",
-      "elems": []
-    },
-    {
-      "line": 6,
-      "column": 15,
-      "kind": "Param",
-      "type": "Int64",
-      "elems": [
-      {
-        "line": 6,
-        "column": 15,
-        "kind": "Ident",
-        "elems": []
-      }
-      ]
-    },
-    {
-      "line": 6,
-      "column": 26,
-      "kind": "Param",
-      "type": "Int64",
-      "elems": [
-      {
-        "line": 6,
-        "column": 26,
-        "kind": "Ident",
-        "elems": []
-      }
-      ]
-    },
-    {
-      "line": 6,
-      "column": 44,
-      "kind": "Block",
-      "elems": [
-      {
-        "line": 7,
-        "column": 5,
-        "kind": "Declare",
-        "mut": "var",
-        "type": "Point",
-        "elems": [
         {
-          "line": 7,
-          "column": 9,
           "kind": "Ident",
-          "elems": []
-        }
-        ]
-      },
-      {
-        "line": 8,
-        "column": 9,
-        "kind": "Assign",
-        "elems": [
-        {
-          "line": 8,
-          "column": 6,
-          "kind": "FieldAccess",
-          "elems": [
-          {
-            "line": 8,
-            "column": 5,
-            "kind": "Ident",
-            "elems": []
-          },
-          {
-            "line": 8,
-            "column": 7,
-            "kind": "Ident",
-            "elems": []
-          }
-          ]
+          "name": "Point",
+          "elems": [],
+          "line": 1,
+          "column": 8
         },
         {
-          "line": 8,
-          "column": 11,
-          "kind": "Ident",
-          "elems": []
-        }
-        ]
-      },
-      {
-        "line": 9,
-        "column": 9,
-        "kind": "Assign",
-        "elems": [
-        {
-          "line": 9,
-          "column": 6,
-          "kind": "FieldAccess",
-          "elems": [
-          {
-            "line": 9,
-            "column": 5,
-            "kind": "Ident",
-            "elems": []
-          },
-          {
-            "line": 9,
-            "column": 7,
-            "kind": "Ident",
-            "elems": []
-          }
-          ]
-        },
-        {
-          "line": 9,
-          "column": 11,
-          "kind": "Ident",
-          "elems": []
-        }
-        ]
-      },
-      {
-        "line": 10,
-        "column": 5,
-        "kind": "Return",
-        "elems": [
-        {
-          "line": 10,
-          "column": 12,
-          "kind": "Ident",
-          "elems": []
-        }
-        ]
-      }
-      ]
-    }
-    ]
-  },
-  {
-    "line": 13,
-    "column": 1,
-    "kind": "FuncDecl",
-    "returnType": "Int64",
-    "elems": [
-    {
-      "line": 13,
-      "column": 5,
-      "kind": "Ident",
-      "elems": []
-    },
-    {
-      "line": 13,
-      "column": 19,
-      "kind": "Block",
-      "elems": [
-      {
-        "line": 14,
-        "column": 5,
-        "kind": "Declare",
-        "mut": "var",
-        "type": "Point",
-        "elems": [
-        {
-          "line": 14,
-          "column": 9,
-          "kind": "Ident",
-          "elems": []
-        }
-        ]
-      },
-      {
-        "line": 15,
-        "column": 8,
-        "kind": "Assign",
-        "elems": [
-        {
-          "line": 15,
+          "kind": "Field",
+          "line": 2,
           "column": 5,
-          "kind": "Ident",
-          "elems": []
+          "elems": [
+            {
+              "kind": "Ident",
+              "name": "x",
+              "elems": [],
+              "line": 2,
+              "column": 5
+            },
+            {
+              "kind": "Ident",
+              "line": 2,
+              "column": 8,
+              "name": "Int64",
+              "elems": []
+            }
+          ]
         },
         {
-          "line": 15,
+          "kind": "Field",
+          "line": 3,
+          "column": 5,
+          "elems": [
+            {
+              "kind": "Ident",
+              "name": "y",
+              "elems": [],
+              "line": 3,
+              "column": 5
+            },
+            {
+              "kind": "Ident",
+              "line": 3,
+              "column": 8,
+              "name": "Int64",
+              "elems": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "FuncDecl",
+      "line": 6,
+      "column": 1,
+      "elems": [
+        {
+          "kind": "Ident",
+          "name": "makePoint",
+          "elems": [],
+          "line": 6,
+          "column": 5
+        },
+        {
+          "kind": "Param",
+          "line": 6,
+          "column": 15,
+          "elems": [
+            {
+              "kind": "Ident",
+              "name": "px",
+              "elems": [],
+              "line": 6,
+              "column": 15
+            },
+            {
+              "kind": "Ident",
+              "line": 6,
+              "column": 19,
+              "name": "Int64",
+              "elems": []
+            }
+          ]
+        },
+        {
+          "kind": "Param",
+          "line": 6,
+          "column": 26,
+          "elems": [
+            {
+              "kind": "Ident",
+              "name": "py",
+              "elems": [],
+              "line": 6,
+              "column": 26
+            },
+            {
+              "kind": "Ident",
+              "line": 6,
+              "column": 30,
+              "name": "Int64",
+              "elems": []
+            }
+          ]
+        },
+        {
+          "kind": "Block",
+          "line": 6,
+          "column": 44,
+          "elems": [
+            {
+              "kind": "Declare",
+              "line": 7,
+              "column": 5,
+              "mut": true,
+              "elems": [
+                {
+                  "kind": "Ident",
+                  "name": "p",
+                  "elems": [],
+                  "line": 7,
+                  "column": 9
+                },
+                {
+                  "kind": "Ident",
+                  "line": 7,
+                  "column": 12,
+                  "name": "Point",
+                  "elems": []
+                }
+              ]
+            },
+            {
+              "kind": "Assign",
+              "line": 8,
+              "column": 9,
+              "elems": [
+                {
+                  "kind": "MemberRef",
+                  "line": 8,
+                  "column": 7,
+                  "member": "x",
+                  "elems": [
+                    {
+                      "kind": "Ident",
+                      "line": 8,
+                      "column": 5,
+                      "name": "p",
+                      "elems": []
+                    }
+                  ]
+                },
+                {
+                  "kind": "Ident",
+                  "line": 8,
+                  "column": 11,
+                  "name": "px",
+                  "elems": []
+                }
+              ]
+            },
+            {
+              "kind": "Assign",
+              "line": 9,
+              "column": 9,
+              "elems": [
+                {
+                  "kind": "MemberRef",
+                  "line": 9,
+                  "column": 7,
+                  "member": "y",
+                  "elems": [
+                    {
+                      "kind": "Ident",
+                      "line": 9,
+                      "column": 5,
+                      "name": "p",
+                      "elems": []
+                    }
+                  ]
+                },
+                {
+                  "kind": "Ident",
+                  "line": 9,
+                  "column": 11,
+                  "name": "py",
+                  "elems": []
+                }
+              ]
+            },
+            {
+              "kind": "Return",
+              "line": 10,
+              "column": 5,
+              "elems": [
+                {
+                  "kind": "Ident",
+                  "line": 10,
+                  "column": 12,
+                  "name": "p",
+                  "elems": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "FuncDecl",
+      "line": 13,
+      "column": 1,
+      "elems": [
+        {
+          "kind": "Ident",
+          "name": "main",
+          "elems": [],
+          "line": 13,
+          "column": 5
+        },
+        {
+          "kind": "Block",
+          "line": 13,
           "column": 19,
-          "kind": "Call",
           "elems": [
-          {
-            "line": 15,
-            "column": 10,
-            "kind": "Ident",
-            "elems": []
-          },
-          {
-            "line": 15,
-            "column": 20,
-            "kind": "IntLiteral",
-            "elems": []
-          },
-          {
-            "line": 15,
-            "column": 23,
-            "kind": "IntLiteral",
-            "elems": []
-          }
-          ]
-        }
-        ]
-      },
-      {
-        "line": 16,
-        "column": 5,
-        "kind": "Declare",
-        "mut": "val",
-        "type": "Int64",
-        "elems": [
-        {
-          "line": 16,
-          "column": 9,
-          "kind": "Ident",
-          "elems": []
-        },
-        {
-          "line": 16,
-          "column": 30,
-          "kind": "BinOp",
-          "elems": [
-          {
-            "line": 16,
-            "column": 27,
-            "kind": "FieldAccess",
-            "elems": [
             {
-              "line": 16,
-              "column": 25,
-              "kind": "Ident",
-              "elems": []
+              "kind": "Declare",
+              "line": 14,
+              "column": 5,
+              "mut": true,
+              "elems": [
+                {
+                  "kind": "Ident",
+                  "name": "pt",
+                  "elems": [],
+                  "line": 14,
+                  "column": 9
+                },
+                {
+                  "kind": "Ident",
+                  "line": 14,
+                  "column": 13,
+                  "name": "Point",
+                  "elems": []
+                }
+              ]
             },
             {
-              "line": 16,
-              "column": 28,
-              "kind": "Ident",
-              "elems": []
-            }
-            ]
-          },
-          {
-            "line": 16,
-            "column": 34,
-            "kind": "FieldAccess",
-            "elems": [
-            {
-              "line": 16,
-              "column": 32,
-              "kind": "Ident",
-              "elems": []
+              "kind": "Assign",
+              "line": 15,
+              "column": 8,
+              "elems": [
+                {
+                  "kind": "Ident",
+                  "line": 15,
+                  "column": 5,
+                  "name": "pt",
+                  "elems": []
+                },
+                {
+                  "kind": "Call",
+                  "line": 15,
+                  "column": 19,
+                  "elems": [
+                    {
+                      "kind": "Ident",
+                      "line": 15,
+                      "column": 10,
+                      "name": "makePoint",
+                      "elems": []
+                    },
+                    {
+                      "kind": "IntLiteral",
+                      "line": 15,
+                      "column": 20,
+                      "elems": []
+                    },
+                    {
+                      "kind": "IntLiteral",
+                      "line": 15,
+                      "column": 23,
+                      "elems": []
+                    }
+                  ]
+                }
+              ]
             },
             {
+              "kind": "Declare",
               "line": 16,
-              "column": 35,
-              "kind": "Ident",
-              "elems": []
+              "column": 5,
+              "mut": false,
+              "elems": [
+                {
+                  "kind": "Ident",
+                  "name": "result",
+                  "elems": [],
+                  "line": 16,
+                  "column": 9
+                },
+                {
+                  "kind": "Ident",
+                  "line": 16,
+                  "column": 17,
+                  "name": "Int64",
+                  "elems": []
+                },
+                {
+                  "kind": "BinOp",
+                  "line": 16,
+                  "column": 30,
+                  "op": "plus",
+                  "elems": [
+                    {
+                      "kind": "MemberRef",
+                      "line": 16,
+                      "column": 28,
+                      "member": "x",
+                      "elems": [
+                        {
+                          "kind": "Ident",
+                          "line": 16,
+                          "column": 25,
+                          "name": "pt",
+                          "elems": []
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "MemberRef",
+                      "line": 16,
+                      "column": 35,
+                      "member": "y",
+                      "elems": [
+                        {
+                          "kind": "Ident",
+                          "line": 16,
+                          "column": 32,
+                          "name": "pt",
+                          "elems": []
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "Return",
+              "line": 17,
+              "column": 5,
+              "elems": [
+                {
+                  "kind": "Ident",
+                  "line": 17,
+                  "column": 12,
+                  "name": "result",
+                  "elems": []
+                }
+              ]
             }
-            ]
-          }
           ]
         }
-        ]
-      },
-      {
-        "line": 17,
-        "column": 5,
-        "kind": "Return",
-        "elems": [
-        {
-          "line": 17,
-          "column": 12,
-          "kind": "Ident",
-          "elems": []
-        }
-        ]
-      }
       ]
     }
-    ]
-  }
   ]
 }

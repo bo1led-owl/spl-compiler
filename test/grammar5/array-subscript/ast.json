@@ -1,284 +1,320 @@
 {
+  "kind": "Program",
   "line": 1,
   "column": 1,
-  "kind": "Program",
   "elems": [
-  {
-    "line": 1,
-    "column": 1,
-    "kind": "FuncDecl",
-    "returnType": "Int64",
-    "elems": [
     {
+      "kind": "FuncDecl",
       "line": 1,
-      "column": 5,
-      "kind": "Ident",
-      "elems": []
-    },
-    {
-      "line": 1,
-      "column": 19,
-      "kind": "Block",
+      "column": 1,
       "elems": [
-      {
-        "line": 2,
-        "column": 5,
-        "kind": "Declare",
-        "mut": "var",
-        "type": "Array[5](Int64)",
-        "elems": [
         {
-          "line": 2,
-          "column": 9,
           "kind": "Ident",
-          "elems": []
-        }
-        ]
-      },
-      {
-        "line": 3,
-        "column": 5,
-        "kind": "Declare",
-        "mut": "var",
-        "type": "Int64",
-        "elems": [
-        {
-          "line": 3,
-          "column": 9,
-          "kind": "Ident",
-          "elems": []
-        }
-        ]
-      },
-      {
-        "line": 4,
-        "column": 7,
-        "kind": "Assign",
-        "elems": [
-        {
-          "line": 4,
-          "column": 5,
-          "kind": "Ident",
-          "elems": []
+          "name": "main",
+          "elems": [],
+          "line": 1,
+          "column": 5
         },
         {
-          "line": 4,
-          "column": 9,
-          "kind": "IntLiteral",
-          "elems": []
-        }
-        ]
-      },
-      {
-        "line": 5,
-        "column": 12,
-        "kind": "Assign",
-        "elems": [
-        {
-          "line": 5,
-          "column": 8,
-          "kind": "Subscript",
+          "kind": "Block",
+          "line": 1,
+          "column": 19,
           "elems": [
-          {
-            "line": 5,
-            "column": 5,
-            "kind": "Ident",
-            "elems": []
-          },
-          {
-            "line": 5,
-            "column": 9,
-            "kind": "IntLiteral",
-            "elems": []
-          }
+            {
+              "kind": "Declare",
+              "line": 2,
+              "column": 5,
+              "mut": true,
+              "elems": [
+                {
+                  "kind": "Ident",
+                  "name": "arr",
+                  "elems": [],
+                  "line": 2,
+                  "column": 9
+                },
+                {
+                  "kind": "ArrayType",
+                  "line": 2,
+                  "column": 19,
+                  "elems": [
+                    {
+                      "kind": "Ident",
+                      "line": 2,
+                      "column": 14,
+                      "name": "Int64",
+                      "elems": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "Declare",
+              "line": 3,
+              "column": 5,
+              "mut": true,
+              "elems": [
+                {
+                  "kind": "Ident",
+                  "name": "i",
+                  "elems": [],
+                  "line": 3,
+                  "column": 9
+                },
+                {
+                  "kind": "Ident",
+                  "line": 3,
+                  "column": 12,
+                  "name": "Int64",
+                  "elems": []
+                }
+              ]
+            },
+            {
+              "kind": "Assign",
+              "line": 4,
+              "column": 7,
+              "elems": [
+                {
+                  "kind": "Ident",
+                  "line": 4,
+                  "column": 5,
+                  "name": "i",
+                  "elems": []
+                },
+                {
+                  "kind": "IntLiteral",
+                  "line": 4,
+                  "column": 9,
+                  "elems": []
+                }
+              ]
+            },
+            {
+              "kind": "Assign",
+              "line": 5,
+              "column": 12,
+              "elems": [
+                {
+                  "kind": "Subscript",
+                  "line": 5,
+                  "column": 8,
+                  "elems": [
+                    {
+                      "kind": "Ident",
+                      "line": 5,
+                      "column": 5,
+                      "name": "arr",
+                      "elems": []
+                    },
+                    {
+                      "kind": "IntLiteral",
+                      "line": 5,
+                      "column": 9,
+                      "elems": []
+                    }
+                  ]
+                },
+                {
+                  "kind": "IntLiteral",
+                  "line": 5,
+                  "column": 14,
+                  "elems": []
+                }
+              ]
+            },
+            {
+              "kind": "Assign",
+              "line": 6,
+              "column": 12,
+              "elems": [
+                {
+                  "kind": "Subscript",
+                  "line": 6,
+                  "column": 8,
+                  "elems": [
+                    {
+                      "kind": "Ident",
+                      "line": 6,
+                      "column": 5,
+                      "name": "arr",
+                      "elems": []
+                    },
+                    {
+                      "kind": "IntLiteral",
+                      "line": 6,
+                      "column": 9,
+                      "elems": []
+                    }
+                  ]
+                },
+                {
+                  "kind": "IntLiteral",
+                  "line": 6,
+                  "column": 14,
+                  "elems": []
+                }
+              ]
+            },
+            {
+              "kind": "Assign",
+              "line": 7,
+              "column": 12,
+              "elems": [
+                {
+                  "kind": "Subscript",
+                  "line": 7,
+                  "column": 8,
+                  "elems": [
+                    {
+                      "kind": "Ident",
+                      "line": 7,
+                      "column": 5,
+                      "name": "arr",
+                      "elems": []
+                    },
+                    {
+                      "kind": "IntLiteral",
+                      "line": 7,
+                      "column": 9,
+                      "elems": []
+                    }
+                  ]
+                },
+                {
+                  "kind": "IntLiteral",
+                  "line": 7,
+                  "column": 14,
+                  "elems": []
+                }
+              ]
+            },
+            {
+              "kind": "Assign",
+              "line": 8,
+              "column": 12,
+              "elems": [
+                {
+                  "kind": "Subscript",
+                  "line": 8,
+                  "column": 8,
+                  "elems": [
+                    {
+                      "kind": "Ident",
+                      "line": 8,
+                      "column": 5,
+                      "name": "arr",
+                      "elems": []
+                    },
+                    {
+                      "kind": "IntLiteral",
+                      "line": 8,
+                      "column": 9,
+                      "elems": []
+                    }
+                  ]
+                },
+                {
+                  "kind": "IntLiteral",
+                  "line": 8,
+                  "column": 14,
+                  "elems": []
+                }
+              ]
+            },
+            {
+              "kind": "Assign",
+              "line": 9,
+              "column": 12,
+              "elems": [
+                {
+                  "kind": "Subscript",
+                  "line": 9,
+                  "column": 8,
+                  "elems": [
+                    {
+                      "kind": "Ident",
+                      "line": 9,
+                      "column": 5,
+                      "name": "arr",
+                      "elems": []
+                    },
+                    {
+                      "kind": "IntLiteral",
+                      "line": 9,
+                      "column": 9,
+                      "elems": []
+                    }
+                  ]
+                },
+                {
+                  "kind": "IntLiteral",
+                  "line": 9,
+                  "column": 14,
+                  "elems": []
+                }
+              ]
+            },
+            {
+              "kind": "Declare",
+              "line": 10,
+              "column": 5,
+              "mut": false,
+              "elems": [
+                {
+                  "kind": "Ident",
+                  "name": "result",
+                  "elems": [],
+                  "line": 10,
+                  "column": 9
+                },
+                {
+                  "kind": "Ident",
+                  "line": 10,
+                  "column": 17,
+                  "name": "Int64",
+                  "elems": []
+                },
+                {
+                  "kind": "Subscript",
+                  "line": 10,
+                  "column": 28,
+                  "elems": [
+                    {
+                      "kind": "Ident",
+                      "line": 10,
+                      "column": 25,
+                      "name": "arr",
+                      "elems": []
+                    },
+                    {
+                      "kind": "IntLiteral",
+                      "line": 10,
+                      "column": 29,
+                      "elems": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "Return",
+              "line": 11,
+              "column": 5,
+              "elems": [
+                {
+                  "kind": "Ident",
+                  "line": 11,
+                  "column": 12,
+                  "name": "result",
+                  "elems": []
+                }
+              ]
+            }
           ]
-        },
-        {
-          "line": 5,
-          "column": 14,
-          "kind": "IntLiteral",
-          "elems": []
         }
-        ]
-      },
-      {
-        "line": 6,
-        "column": 12,
-        "kind": "Assign",
-        "elems": [
-        {
-          "line": 6,
-          "column": 8,
-          "kind": "Subscript",
-          "elems": [
-          {
-            "line": 6,
-            "column": 5,
-            "kind": "Ident",
-            "elems": []
-          },
-          {
-            "line": 6,
-            "column": 9,
-            "kind": "IntLiteral",
-            "elems": []
-          }
-          ]
-        },
-        {
-          "line": 6,
-          "column": 14,
-          "kind": "IntLiteral",
-          "elems": []
-        }
-        ]
-      },
-      {
-        "line": 7,
-        "column": 12,
-        "kind": "Assign",
-        "elems": [
-        {
-          "line": 7,
-          "column": 8,
-          "kind": "Subscript",
-          "elems": [
-          {
-            "line": 7,
-            "column": 5,
-            "kind": "Ident",
-            "elems": []
-          },
-          {
-            "line": 7,
-            "column": 9,
-            "kind": "IntLiteral",
-            "elems": []
-          }
-          ]
-        },
-        {
-          "line": 7,
-          "column": 14,
-          "kind": "IntLiteral",
-          "elems": []
-        }
-        ]
-      },
-      {
-        "line": 8,
-        "column": 12,
-        "kind": "Assign",
-        "elems": [
-        {
-          "line": 8,
-          "column": 8,
-          "kind": "Subscript",
-          "elems": [
-          {
-            "line": 8,
-            "column": 5,
-            "kind": "Ident",
-            "elems": []
-          },
-          {
-            "line": 8,
-            "column": 9,
-            "kind": "IntLiteral",
-            "elems": []
-          }
-          ]
-        },
-        {
-          "line": 8,
-          "column": 14,
-          "kind": "IntLiteral",
-          "elems": []
-        }
-        ]
-      },
-      {
-        "line": 9,
-        "column": 12,
-        "kind": "Assign",
-        "elems": [
-        {
-          "line": 9,
-          "column": 8,
-          "kind": "Subscript",
-          "elems": [
-          {
-            "line": 9,
-            "column": 5,
-            "kind": "Ident",
-            "elems": []
-          },
-          {
-            "line": 9,
-            "column": 9,
-            "kind": "IntLiteral",
-            "elems": []
-          }
-          ]
-        },
-        {
-          "line": 9,
-          "column": 14,
-          "kind": "IntLiteral",
-          "elems": []
-        }
-        ]
-      },
-      {
-        "line": 10,
-        "column": 5,
-        "kind": "Declare",
-        "mut": "val",
-        "type": "Int64",
-        "elems": [
-        {
-          "line": 10,
-          "column": 9,
-          "kind": "Ident",
-          "elems": []
-        },
-        {
-          "line": 10,
-          "column": 28,
-          "kind": "Subscript",
-          "elems": [
-          {
-            "line": 10,
-            "column": 25,
-            "kind": "Ident",
-            "elems": []
-          },
-          {
-            "line": 10,
-            "column": 29,
-            "kind": "IntLiteral",
-            "elems": []
-          }
-          ]
-        }
-        ]
-      },
-      {
-        "line": 11,
-        "column": 5,
-        "kind": "Return",
-        "elems": [
-        {
-          "line": 11,
-          "column": 12,
-          "kind": "Ident",
-          "elems": []
-        }
-        ]
-      }
       ]
     }
-    ]
-  }
   ]
 }

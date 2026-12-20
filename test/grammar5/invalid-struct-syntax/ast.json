@@ -1,65 +1,83 @@
 {
+  "kind": "Program",
   "line": 1,
   "column": 1,
-  "kind": "Program",
   "elems": [
-  {
-    "line": 1,
-    "column": 1,
-    "kind": "StructDecl",
-    "elems": [
     {
+      "kind": "StructDecl",
       "line": 1,
       "column": 8,
-      "kind": "Ident",
-      "elems": []
-    },
-    {
-      "line": 2,
-      "column": 5,
-      "kind": "Declare",
-      "mut": "val",
-      "type": "Int64",
       "elems": [
-      {
-        "line": 2,
-        "column": 5,
-        "kind": "Ident",
-        "elems": []
-      }
-      ]
-    },
-    {
-      "line": 3,
-      "column": 5,
-      "kind": "Declare",
-      "mut": "val",
-      "type": "Int64",
-      "elems": [
-      {
-        "line": 3,
-        "column": 5,
-        "kind": "Ident",
-        "elems": []
-      }
-      ]
-    },
-    {
-      "line": 5,
-      "column": 5,
-      "kind": "Declare",
-      "mut": "val",
-      "type": "Int64",
-      "elems": [
-      {
-        "line": 5,
-        "column": 5,
-        "kind": "Ident",
-        "elems": []
-      }
+        {
+          "kind": "Ident",
+          "name": "Point",
+          "elems": [],
+          "line": 1,
+          "column": 8
+        },
+        {
+          "kind": "Field",
+          "line": 2,
+          "column": 5,
+          "elems": [
+            {
+              "kind": "Ident",
+              "name": "x",
+              "elems": [],
+              "line": 2,
+              "column": 5
+            },
+            {
+              "kind": "Ident",
+              "line": 2,
+              "column": 8,
+              "name": "Int64",
+              "elems": []
+            }
+          ]
+        },
+        {
+          "kind": "Field",
+          "line": 3,
+          "column": 5,
+          "elems": [
+            {
+              "kind": "Ident",
+              "name": "y",
+              "elems": [],
+              "line": 3,
+              "column": 5
+            },
+            {
+              "kind": "Ident",
+              "line": 3,
+              "column": 8,
+              "name": "Int64",
+              "elems": []
+            }
+          ]
+        },
+        {
+          "kind": "Field",
+          "line": 5,
+          "column": 5,
+          "elems": [
+            {
+              "kind": "Ident",
+              "name": "main",
+              "elems": [],
+              "line": 5,
+              "column": 5
+            },
+            {
+              "kind": "Error",
+              "line": 5,
+              "column": 9,
+              "elems": []
+            }
+          ]
+        }
       ]
     }
-    ]
-  }
   ]
 }

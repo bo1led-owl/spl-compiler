@@ -1,189 +1,198 @@
 {
+  "kind": "Program",
   "line": 1,
   "column": 1,
-  "kind": "Program",
   "elems": [
-  {
-    "line": 1,
-    "column": 1,
-    "kind": "StructDecl",
-    "elems": [
     {
+      "kind": "StructDecl",
       "line": 1,
       "column": 8,
-      "kind": "Ident",
-      "elems": []
-    },
-    {
-      "line": 2,
-      "column": 5,
-      "kind": "Declare",
-      "mut": "val",
-      "type": "Int64",
       "elems": [
-      {
-        "line": 2,
-        "column": 5,
-        "kind": "Ident",
-        "elems": []
-      }
-      ]
-    },
-    {
-      "line": 3,
-      "column": 5,
-      "kind": "Declare",
-      "mut": "val",
-      "type": "String",
-      "elems": [
-      {
-        "line": 3,
-        "column": 5,
-        "kind": "Ident",
-        "elems": []
-      }
-      ]
-    }
-    ]
-  },
-  {
-    "line": 6,
-    "column": 1,
-    "kind": "FuncDecl",
-    "returnType": "Int64",
-    "elems": [
-    {
-      "line": 6,
-      "column": 5,
-      "kind": "Ident",
-      "elems": []
-    },
-    {
-      "line": 6,
-      "column": 19,
-      "kind": "Block",
-      "elems": [
-      {
-        "line": 7,
-        "column": 5,
-        "kind": "Declare",
-        "mut": "var",
-        "type": "Config",
-        "elems": [
         {
-          "line": 7,
-          "column": 9,
           "kind": "Ident",
-          "elems": []
-        }
-        ]
-      },
-      {
-        "line": 8,
-        "column": 12,
-        "kind": "Assign",
-        "elems": [
-        {
-          "line": 8,
-          "column": 6,
-          "kind": "FieldAccess",
-          "elems": [
-          {
-            "line": 8,
-            "column": 5,
-            "kind": "Ident",
-            "elems": []
-          },
-          {
-            "line": 8,
-            "column": 7,
-            "kind": "Ident",
-            "elems": []
-          }
-          ]
+          "name": "Config",
+          "elems": [],
+          "line": 1,
+          "column": 8
         },
         {
-          "line": 8,
-          "column": 14,
-          "kind": "IntLiteral",
-          "elems": []
-        }
-        ]
-      },
-      {
-        "line": 9,
-        "column": 12,
-        "kind": "Assign",
-        "elems": [
-        {
-          "line": 9,
-          "column": 6,
-          "kind": "FieldAccess",
+          "kind": "Field",
+          "line": 2,
+          "column": 5,
           "elems": [
-          {
-            "line": 9,
-            "column": 5,
-            "kind": "Ident",
-            "elems": []
-          },
-          {
-            "line": 9,
-            "column": 7,
-            "kind": "Ident",
-            "elems": []
-          }
-          ]
-        },
-        {
-          "line": 9,
-          "column": 14,
-          "kind": "StringLiteral",
-          "elems": []
-        }
-        ]
-      },
-      {
-        "line": 10,
-        "column": 5,
-        "kind": "Return",
-        "elems": [
-        {
-          "line": 10,
-          "column": 19,
-          "kind": "BinOp",
-          "elems": [
-          {
-            "line": 10,
-            "column": 13,
-            "kind": "FieldAccess",
-            "elems": [
             {
-              "line": 10,
-              "column": 12,
               "kind": "Ident",
-              "elems": []
+              "name": "size",
+              "elems": [],
+              "line": 2,
+              "column": 5
             },
             {
-              "line": 10,
-              "column": 14,
               "kind": "Ident",
+              "line": 2,
+              "column": 11,
+              "name": "Int64",
               "elems": []
             }
-            ]
-          },
-          {
-            "line": 10,
-            "column": 21,
-            "kind": "IntLiteral",
-            "elems": []
-          }
+          ]
+        },
+        {
+          "kind": "Field",
+          "line": 3,
+          "column": 5,
+          "elems": [
+            {
+              "kind": "Ident",
+              "name": "name",
+              "elems": [],
+              "line": 3,
+              "column": 5
+            },
+            {
+              "kind": "Ident",
+              "line": 3,
+              "column": 11,
+              "name": "String",
+              "elems": []
+            }
           ]
         }
-        ]
-      }
+      ]
+    },
+    {
+      "kind": "FuncDecl",
+      "line": 6,
+      "column": 1,
+      "elems": [
+        {
+          "kind": "Ident",
+          "name": "main",
+          "elems": [],
+          "line": 6,
+          "column": 5
+        },
+        {
+          "kind": "Block",
+          "line": 6,
+          "column": 19,
+          "elems": [
+            {
+              "kind": "Declare",
+              "line": 7,
+              "column": 5,
+              "mut": true,
+              "elems": [
+                {
+                  "kind": "Ident",
+                  "name": "c",
+                  "elems": [],
+                  "line": 7,
+                  "column": 9
+                },
+                {
+                  "kind": "Ident",
+                  "line": 7,
+                  "column": 12,
+                  "name": "Config",
+                  "elems": []
+                }
+              ]
+            },
+            {
+              "kind": "Assign",
+              "line": 8,
+              "column": 12,
+              "elems": [
+                {
+                  "kind": "MemberRef",
+                  "line": 8,
+                  "column": 7,
+                  "member": "size",
+                  "elems": [
+                    {
+                      "kind": "Ident",
+                      "line": 8,
+                      "column": 5,
+                      "name": "c",
+                      "elems": []
+                    }
+                  ]
+                },
+                {
+                  "kind": "IntLiteral",
+                  "line": 8,
+                  "column": 14,
+                  "elems": []
+                }
+              ]
+            },
+            {
+              "kind": "Assign",
+              "line": 9,
+              "column": 12,
+              "elems": [
+                {
+                  "kind": "MemberRef",
+                  "line": 9,
+                  "column": 7,
+                  "member": "name",
+                  "elems": [
+                    {
+                      "kind": "Ident",
+                      "line": 9,
+                      "column": 5,
+                      "name": "c",
+                      "elems": []
+                    }
+                  ]
+                },
+                {
+                  "kind": "StringLiteral",
+                  "line": 9,
+                  "column": 14,
+                  "elems": []
+                }
+              ]
+            },
+            {
+              "kind": "Return",
+              "line": 10,
+              "column": 5,
+              "elems": [
+                {
+                  "kind": "BinOp",
+                  "line": 10,
+                  "column": 19,
+                  "op": "plus",
+                  "elems": [
+                    {
+                      "kind": "MemberRef",
+                      "line": 10,
+                      "column": 14,
+                      "member": "size",
+                      "elems": [
+                        {
+                          "kind": "Ident",
+                          "line": 10,
+                          "column": 12,
+                          "name": "c",
+                          "elems": []
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "IntLiteral",
+                      "line": 10,
+                      "column": 21,
+                      "elems": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
       ]
     }
-    ]
-  }
   ]
 }

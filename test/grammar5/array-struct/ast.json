@@ -1,494 +1,495 @@
 {
+  "kind": "Program",
   "line": 1,
   "column": 1,
-  "kind": "Program",
   "elems": [
-  {
-    "line": 1,
-    "column": 1,
-    "kind": "StructDecl",
-    "elems": [
     {
+      "kind": "StructDecl",
       "line": 1,
       "column": 8,
-      "kind": "Ident",
-      "elems": []
-    },
-    {
-      "line": 2,
-      "column": 5,
-      "kind": "Declare",
-      "mut": "val",
-      "type": "Int64",
       "elems": [
-      {
-        "line": 2,
-        "column": 5,
-        "kind": "Ident",
-        "elems": []
-      }
+        {
+          "kind": "Ident",
+          "name": "Point",
+          "elems": [],
+          "line": 1,
+          "column": 8
+        },
+        {
+          "kind": "Field",
+          "line": 2,
+          "column": 5,
+          "elems": [
+            {
+              "kind": "Ident",
+              "name": "x",
+              "elems": [],
+              "line": 2,
+              "column": 5
+            },
+            {
+              "kind": "Ident",
+              "line": 2,
+              "column": 8,
+              "name": "Int64",
+              "elems": []
+            }
+          ]
+        },
+        {
+          "kind": "Field",
+          "line": 3,
+          "column": 5,
+          "elems": [
+            {
+              "kind": "Ident",
+              "name": "y",
+              "elems": [],
+              "line": 3,
+              "column": 5
+            },
+            {
+              "kind": "Ident",
+              "line": 3,
+              "column": 8,
+              "name": "Int64",
+              "elems": []
+            }
+          ]
+        }
       ]
     },
     {
-      "line": 3,
-      "column": 5,
-      "kind": "Declare",
-      "mut": "val",
-      "type": "Int64",
-      "elems": [
-      {
-        "line": 3,
-        "column": 5,
-        "kind": "Ident",
-        "elems": []
-      }
-      ]
-    }
-    ]
-  },
-  {
-    "line": 6,
-    "column": 1,
-    "kind": "FuncDecl",
-    "returnType": "Int64",
-    "elems": [
-    {
+      "kind": "FuncDecl",
       "line": 6,
-      "column": 5,
-      "kind": "Ident",
-      "elems": []
-    },
-    {
-      "line": 6,
-      "column": 19,
-      "kind": "Block",
+      "column": 1,
       "elems": [
-      {
-        "line": 7,
-        "column": 5,
-        "kind": "Declare",
-        "mut": "var",
-        "type": "Array[3](Point)",
-        "elems": [
         {
-          "line": 7,
-          "column": 9,
           "kind": "Ident",
-          "elems": []
-        }
-        ]
-      },
-      {
-        "line": 8,
-        "column": 17,
-        "kind": "Assign",
-        "elems": [
-        {
-          "line": 8,
-          "column": 14,
-          "kind": "FieldAccess",
-          "elems": [
-          {
-            "line": 8,
-            "column": 11,
-            "kind": "Subscript",
-            "elems": [
-            {
-              "line": 8,
-              "column": 5,
-              "kind": "Ident",
-              "elems": []
-            },
-            {
-              "line": 8,
-              "column": 12,
-              "kind": "IntLiteral",
-              "elems": []
-            }
-            ]
-          },
-          {
-            "line": 8,
-            "column": 15,
-            "kind": "Ident",
-            "elems": []
-          }
-          ]
+          "name": "main",
+          "elems": [],
+          "line": 6,
+          "column": 5
         },
         {
-          "line": 8,
+          "kind": "Block",
+          "line": 6,
           "column": 19,
-          "kind": "IntLiteral",
-          "elems": []
-        }
-        ]
-      },
-      {
-        "line": 9,
-        "column": 17,
-        "kind": "Assign",
-        "elems": [
-        {
-          "line": 9,
-          "column": 14,
-          "kind": "FieldAccess",
           "elems": [
-          {
-            "line": 9,
-            "column": 11,
-            "kind": "Subscript",
-            "elems": [
             {
-              "line": 9,
+              "kind": "Declare",
+              "line": 7,
               "column": 5,
-              "kind": "Ident",
-              "elems": []
-            },
-            {
-              "line": 9,
-              "column": 12,
-              "kind": "IntLiteral",
-              "elems": []
-            }
-            ]
-          },
-          {
-            "line": 9,
-            "column": 15,
-            "kind": "Ident",
-            "elems": []
-          }
-          ]
-        },
-        {
-          "line": 9,
-          "column": 19,
-          "kind": "IntLiteral",
-          "elems": []
-        }
-        ]
-      },
-      {
-        "line": 10,
-        "column": 17,
-        "kind": "Assign",
-        "elems": [
-        {
-          "line": 10,
-          "column": 14,
-          "kind": "FieldAccess",
-          "elems": [
-          {
-            "line": 10,
-            "column": 11,
-            "kind": "Subscript",
-            "elems": [
-            {
-              "line": 10,
-              "column": 5,
-              "kind": "Ident",
-              "elems": []
-            },
-            {
-              "line": 10,
-              "column": 12,
-              "kind": "IntLiteral",
-              "elems": []
-            }
-            ]
-          },
-          {
-            "line": 10,
-            "column": 15,
-            "kind": "Ident",
-            "elems": []
-          }
-          ]
-        },
-        {
-          "line": 10,
-          "column": 19,
-          "kind": "IntLiteral",
-          "elems": []
-        }
-        ]
-      },
-      {
-        "line": 11,
-        "column": 17,
-        "kind": "Assign",
-        "elems": [
-        {
-          "line": 11,
-          "column": 14,
-          "kind": "FieldAccess",
-          "elems": [
-          {
-            "line": 11,
-            "column": 11,
-            "kind": "Subscript",
-            "elems": [
-            {
-              "line": 11,
-              "column": 5,
-              "kind": "Ident",
-              "elems": []
-            },
-            {
-              "line": 11,
-              "column": 12,
-              "kind": "IntLiteral",
-              "elems": []
-            }
-            ]
-          },
-          {
-            "line": 11,
-            "column": 15,
-            "kind": "Ident",
-            "elems": []
-          }
-          ]
-        },
-        {
-          "line": 11,
-          "column": 19,
-          "kind": "IntLiteral",
-          "elems": []
-        }
-        ]
-      },
-      {
-        "line": 12,
-        "column": 17,
-        "kind": "Assign",
-        "elems": [
-        {
-          "line": 12,
-          "column": 14,
-          "kind": "FieldAccess",
-          "elems": [
-          {
-            "line": 12,
-            "column": 11,
-            "kind": "Subscript",
-            "elems": [
-            {
-              "line": 12,
-              "column": 5,
-              "kind": "Ident",
-              "elems": []
-            },
-            {
-              "line": 12,
-              "column": 12,
-              "kind": "IntLiteral",
-              "elems": []
-            }
-            ]
-          },
-          {
-            "line": 12,
-            "column": 15,
-            "kind": "Ident",
-            "elems": []
-          }
-          ]
-        },
-        {
-          "line": 12,
-          "column": 19,
-          "kind": "IntLiteral",
-          "elems": []
-        }
-        ]
-      },
-      {
-        "line": 13,
-        "column": 17,
-        "kind": "Assign",
-        "elems": [
-        {
-          "line": 13,
-          "column": 14,
-          "kind": "FieldAccess",
-          "elems": [
-          {
-            "line": 13,
-            "column": 11,
-            "kind": "Subscript",
-            "elems": [
-            {
-              "line": 13,
-              "column": 5,
-              "kind": "Ident",
-              "elems": []
-            },
-            {
-              "line": 13,
-              "column": 12,
-              "kind": "IntLiteral",
-              "elems": []
-            }
-            ]
-          },
-          {
-            "line": 13,
-            "column": 15,
-            "kind": "Ident",
-            "elems": []
-          }
-          ]
-        },
-        {
-          "line": 13,
-          "column": 19,
-          "kind": "IntLiteral",
-          "elems": []
-        }
-        ]
-      },
-      {
-        "line": 14,
-        "column": 5,
-        "kind": "Declare",
-        "mut": "val",
-        "type": "Int64",
-        "elems": [
-        {
-          "line": 14,
-          "column": 9,
-          "kind": "Ident",
-          "elems": []
-        },
-        {
-          "line": 14,
-          "column": 48,
-          "kind": "BinOp",
-          "elems": [
-          {
-            "line": 14,
-            "column": 34,
-            "kind": "BinOp",
-            "elems": [
-            {
-              "line": 14,
-              "column": 31,
-              "kind": "FieldAccess",
+              "mut": true,
               "elems": [
-              {
-                "line": 14,
-                "column": 28,
-                "kind": "Subscript",
-                "elems": [
                 {
-                  "line": 14,
+                  "kind": "Ident",
+                  "name": "points",
+                  "elems": [],
+                  "line": 7,
+                  "column": 9
+                },
+                {
+                  "kind": "ArrayType",
+                  "line": 7,
                   "column": 22,
-                  "kind": "Ident",
-                  "elems": []
-                },
-                {
-                  "line": 14,
-                  "column": 29,
-                  "kind": "IntLiteral",
-                  "elems": []
+                  "elems": [
+                    {
+                      "kind": "Ident",
+                      "line": 7,
+                      "column": 17,
+                      "name": "Point",
+                      "elems": []
+                    }
+                  ]
                 }
-                ]
-              },
-              {
-                "line": 14,
-                "column": 32,
-                "kind": "Ident",
-                "elems": []
-              }
               ]
             },
             {
-              "line": 14,
-              "column": 45,
-              "kind": "FieldAccess",
+              "kind": "Assign",
+              "line": 8,
+              "column": 17,
               "elems": [
-              {
-                "line": 14,
-                "column": 42,
-                "kind": "Subscript",
-                "elems": [
                 {
-                  "line": 14,
-                  "column": 36,
-                  "kind": "Ident",
-                  "elems": []
+                  "kind": "MemberRef",
+                  "line": 8,
+                  "column": 15,
+                  "member": "x",
+                  "elems": [
+                    {
+                      "kind": "Subscript",
+                      "line": 8,
+                      "column": 11,
+                      "elems": [
+                        {
+                          "kind": "Ident",
+                          "line": 8,
+                          "column": 5,
+                          "name": "points",
+                          "elems": []
+                        },
+                        {
+                          "kind": "IntLiteral",
+                          "line": 8,
+                          "column": 12,
+                          "elems": []
+                        }
+                      ]
+                    }
+                  ]
                 },
                 {
-                  "line": 14,
-                  "column": 43,
                   "kind": "IntLiteral",
+                  "line": 8,
+                  "column": 19,
                   "elems": []
                 }
-                ]
-              },
-              {
-                "line": 14,
-                "column": 46,
-                "kind": "Ident",
-                "elems": []
-              }
-              ]
-            }
-            ]
-          },
-          {
-            "line": 14,
-            "column": 59,
-            "kind": "FieldAccess",
-            "elems": [
-            {
-              "line": 14,
-              "column": 56,
-              "kind": "Subscript",
-              "elems": [
-              {
-                "line": 14,
-                "column": 50,
-                "kind": "Ident",
-                "elems": []
-              },
-              {
-                "line": 14,
-                "column": 57,
-                "kind": "IntLiteral",
-                "elems": []
-              }
               ]
             },
             {
+              "kind": "Assign",
+              "line": 9,
+              "column": 17,
+              "elems": [
+                {
+                  "kind": "MemberRef",
+                  "line": 9,
+                  "column": 15,
+                  "member": "y",
+                  "elems": [
+                    {
+                      "kind": "Subscript",
+                      "line": 9,
+                      "column": 11,
+                      "elems": [
+                        {
+                          "kind": "Ident",
+                          "line": 9,
+                          "column": 5,
+                          "name": "points",
+                          "elems": []
+                        },
+                        {
+                          "kind": "IntLiteral",
+                          "line": 9,
+                          "column": 12,
+                          "elems": []
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "IntLiteral",
+                  "line": 9,
+                  "column": 19,
+                  "elems": []
+                }
+              ]
+            },
+            {
+              "kind": "Assign",
+              "line": 10,
+              "column": 17,
+              "elems": [
+                {
+                  "kind": "MemberRef",
+                  "line": 10,
+                  "column": 15,
+                  "member": "x",
+                  "elems": [
+                    {
+                      "kind": "Subscript",
+                      "line": 10,
+                      "column": 11,
+                      "elems": [
+                        {
+                          "kind": "Ident",
+                          "line": 10,
+                          "column": 5,
+                          "name": "points",
+                          "elems": []
+                        },
+                        {
+                          "kind": "IntLiteral",
+                          "line": 10,
+                          "column": 12,
+                          "elems": []
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "IntLiteral",
+                  "line": 10,
+                  "column": 19,
+                  "elems": []
+                }
+              ]
+            },
+            {
+              "kind": "Assign",
+              "line": 11,
+              "column": 17,
+              "elems": [
+                {
+                  "kind": "MemberRef",
+                  "line": 11,
+                  "column": 15,
+                  "member": "y",
+                  "elems": [
+                    {
+                      "kind": "Subscript",
+                      "line": 11,
+                      "column": 11,
+                      "elems": [
+                        {
+                          "kind": "Ident",
+                          "line": 11,
+                          "column": 5,
+                          "name": "points",
+                          "elems": []
+                        },
+                        {
+                          "kind": "IntLiteral",
+                          "line": 11,
+                          "column": 12,
+                          "elems": []
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "IntLiteral",
+                  "line": 11,
+                  "column": 19,
+                  "elems": []
+                }
+              ]
+            },
+            {
+              "kind": "Assign",
+              "line": 12,
+              "column": 17,
+              "elems": [
+                {
+                  "kind": "MemberRef",
+                  "line": 12,
+                  "column": 15,
+                  "member": "x",
+                  "elems": [
+                    {
+                      "kind": "Subscript",
+                      "line": 12,
+                      "column": 11,
+                      "elems": [
+                        {
+                          "kind": "Ident",
+                          "line": 12,
+                          "column": 5,
+                          "name": "points",
+                          "elems": []
+                        },
+                        {
+                          "kind": "IntLiteral",
+                          "line": 12,
+                          "column": 12,
+                          "elems": []
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "IntLiteral",
+                  "line": 12,
+                  "column": 19,
+                  "elems": []
+                }
+              ]
+            },
+            {
+              "kind": "Assign",
+              "line": 13,
+              "column": 17,
+              "elems": [
+                {
+                  "kind": "MemberRef",
+                  "line": 13,
+                  "column": 15,
+                  "member": "y",
+                  "elems": [
+                    {
+                      "kind": "Subscript",
+                      "line": 13,
+                      "column": 11,
+                      "elems": [
+                        {
+                          "kind": "Ident",
+                          "line": 13,
+                          "column": 5,
+                          "name": "points",
+                          "elems": []
+                        },
+                        {
+                          "kind": "IntLiteral",
+                          "line": 13,
+                          "column": 12,
+                          "elems": []
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "IntLiteral",
+                  "line": 13,
+                  "column": 19,
+                  "elems": []
+                }
+              ]
+            },
+            {
+              "kind": "Declare",
               "line": 14,
-              "column": 60,
-              "kind": "Ident",
-              "elems": []
+              "column": 5,
+              "mut": false,
+              "elems": [
+                {
+                  "kind": "Ident",
+                  "name": "sum",
+                  "elems": [],
+                  "line": 14,
+                  "column": 9
+                },
+                {
+                  "kind": "Ident",
+                  "line": 14,
+                  "column": 14,
+                  "name": "Int64",
+                  "elems": []
+                },
+                {
+                  "kind": "BinOp",
+                  "line": 14,
+                  "column": 48,
+                  "op": "plus",
+                  "elems": [
+                    {
+                      "kind": "BinOp",
+                      "line": 14,
+                      "column": 34,
+                      "op": "plus",
+                      "elems": [
+                        {
+                          "kind": "MemberRef",
+                          "line": 14,
+                          "column": 32,
+                          "member": "x",
+                          "elems": [
+                            {
+                              "kind": "Subscript",
+                              "line": 14,
+                              "column": 28,
+                              "elems": [
+                                {
+                                  "kind": "Ident",
+                                  "line": 14,
+                                  "column": 22,
+                                  "name": "points",
+                                  "elems": []
+                                },
+                                {
+                                  "kind": "IntLiteral",
+                                  "line": 14,
+                                  "column": 29,
+                                  "elems": []
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "kind": "MemberRef",
+                          "line": 14,
+                          "column": 46,
+                          "member": "y",
+                          "elems": [
+                            {
+                              "kind": "Subscript",
+                              "line": 14,
+                              "column": 42,
+                              "elems": [
+                                {
+                                  "kind": "Ident",
+                                  "line": 14,
+                                  "column": 36,
+                                  "name": "points",
+                                  "elems": []
+                                },
+                                {
+                                  "kind": "IntLiteral",
+                                  "line": 14,
+                                  "column": 43,
+                                  "elems": []
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "MemberRef",
+                      "line": 14,
+                      "column": 60,
+                      "member": "x",
+                      "elems": [
+                        {
+                          "kind": "Subscript",
+                          "line": 14,
+                          "column": 56,
+                          "elems": [
+                            {
+                              "kind": "Ident",
+                              "line": 14,
+                              "column": 50,
+                              "name": "points",
+                              "elems": []
+                            },
+                            {
+                              "kind": "IntLiteral",
+                              "line": 14,
+                              "column": 57,
+                              "elems": []
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "Return",
+              "line": 15,
+              "column": 5,
+              "elems": [
+                {
+                  "kind": "Ident",
+                  "line": 15,
+                  "column": 12,
+                  "name": "sum",
+                  "elems": []
+                }
+              ]
             }
-            ]
-          }
           ]
         }
-        ]
-      },
-      {
-        "line": 15,
-        "column": 5,
-        "kind": "Return",
-        "elems": [
-        {
-          "line": 15,
-          "column": 12,
-          "kind": "Ident",
-          "elems": []
-        }
-        ]
-      }
       ]
     }
-    ]
-  }
   ]
 }
