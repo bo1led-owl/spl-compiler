@@ -34,6 +34,13 @@
                   "column": 9
                 },
                 {
+                  "kind": "Ident",
+                  "line": 2,
+                  "column": 12,
+                  "name": "Int64",
+                  "elems": []
+                },
+                {
                   "kind": "Cast",
                   "line": 2,
                   "column": 20,

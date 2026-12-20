@@ -1,90 +1,98 @@
 {
+  "kind": "Program",
   "line": 1,
   "column": 1,
-  "kind": "Program",
   "elems": [
-  {
-    "line": 1,
-    "column": 1,
-    "kind": "FuncDecl",
-    "returnType": "Void",
-    "elems": [
     {
+      "kind": "FuncDecl",
       "line": 1,
-      "column": 5,
-      "kind": "Ident",
-      "elems": []
-    },
-    {
-      "line": 1,
-      "column": 17,
-      "kind": "Block",
+      "column": 1,
       "elems": [
-      ]
-    }
-    ]
-  },
-  {
-    "line": 4,
-    "column": 1,
-    "kind": "FuncDecl",
-    "returnType": "Int64",
-    "elems": [
-    {
-      "line": 4,
-      "column": 5,
-      "kind": "Ident",
-      "elems": []
-    },
-    {
-      "line": 4,
-      "column": 19,
-      "kind": "Block",
-      "elems": [
-      {
-        "line": 5,
-        "column": 5,
-        "kind": "Declare",
-        "mut": "var",
-        "type": "Int64",
-        "elems": [
         {
-          "line": 5,
-          "column": 9,
           "kind": "Ident",
-          "elems": []
+          "name": "log",
+          "elems": [],
+          "line": 1,
+          "column": 5
         },
         {
-          "line": 5,
-          "column": 23,
-          "kind": "Call",
-          "elems": [
-          {
-            "line": 5,
-            "column": 20,
-            "kind": "Ident",
-            "elems": []
-          }
-          ]
-        }
-        ]
-      },
-      {
-        "line": 6,
-        "column": 5,
-        "kind": "Return",
-        "elems": [
-        {
-          "line": 6,
-          "column": 12,
-          "kind": "Ident",
+          "kind": "Block",
+          "line": 1,
+          "column": 17,
           "elems": []
         }
-        ]
-      }
+      ]
+    },
+    {
+      "kind": "FuncDecl",
+      "line": 4,
+      "column": 1,
+      "elems": [
+        {
+          "kind": "Ident",
+          "name": "main",
+          "elems": [],
+          "line": 4,
+          "column": 5
+        },
+        {
+          "kind": "Block",
+          "line": 4,
+          "column": 19,
+          "elems": [
+            {
+              "kind": "Declare",
+              "line": 5,
+              "column": 5,
+              "mut": true,
+              "elems": [
+                {
+                  "kind": "Ident",
+                  "name": "x",
+                  "elems": [],
+                  "line": 5,
+                  "column": 9
+                },
+                {
+                  "kind": "Ident",
+                  "line": 5,
+                  "column": 12,
+                  "name": "Int64",
+                  "elems": []
+                },
+                {
+                  "kind": "Call",
+                  "line": 5,
+                  "column": 23,
+                  "elems": [
+                    {
+                      "kind": "Ident",
+                      "line": 5,
+                      "column": 20,
+                      "name": "log",
+                      "elems": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "Return",
+              "line": 6,
+              "column": 5,
+              "elems": [
+                {
+                  "kind": "Ident",
+                  "line": 6,
+                  "column": 12,
+                  "name": "x",
+                  "elems": []
+                }
+              ]
+            }
+          ]
+        }
       ]
     }
-    ]
-  }
   ]
 }

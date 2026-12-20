@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        grammar: [4]
+        grammar: [5]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

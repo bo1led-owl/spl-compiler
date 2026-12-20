@@ -4,16 +4,38 @@
   "column": 1,
   "elems": [
     {
-      "kind": "Error",
+      "kind": "FuncDecl",
       "line": 1,
-      "column": 11,
-      "elems": []
-    },
-    {
-      "kind": "Error",
-      "line": 3,
       "column": 1,
-      "elems": []
+      "elems": [
+        {
+          "kind": "Ident",
+          "name": "foo",
+          "elems": [],
+          "line": 1,
+          "column": 5
+        },
+        {
+          "kind": "Block",
+          "line": 1,
+          "column": 11,
+          "elems": [
+            {
+              "kind": "Return",
+              "line": 2,
+              "column": 5,
+              "elems": [
+                {
+                  "kind": "IntLiteral",
+                  "line": 2,
+                  "column": 12,
+                  "elems": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "kind": "FuncDecl",

@@ -1,241 +1,268 @@
 {
+  "kind": "Program",
   "line": 1,
   "column": 1,
-  "kind": "Program",
   "elems": [
-  {
-    "line": 1,
-    "column": 1,
-    "kind": "FuncDecl",
-    "returnType": "Void",
-    "elems": [
     {
+      "kind": "FuncDecl",
       "line": 1,
-      "column": 5,
-      "kind": "Ident",
-      "elems": []
-    },
-    {
-      "line": 1,
-      "column": 9,
-      "kind": "Param",
-      "type": "String",
+      "column": 1,
       "elems": [
-      {
-        "line": 1,
-        "column": 9,
-        "kind": "Ident",
-        "elems": []
-      }
-      ]
-    },
-    {
-      "line": 1,
-      "column": 28,
-      "kind": "Block",
-      "elems": [
-      {
-        "line": 2,
-        "column": 19,
-        "kind": "Call",
-        "elems": [
         {
-          "line": 2,
-          "column": 5,
           "kind": "Ident",
-          "elems": []
+          "name": "log",
+          "elems": [],
+          "line": 1,
+          "column": 5
         },
         {
-          "line": 2,
-          "column": 20,
-          "kind": "Ident",
-          "elems": []
-        }
-        ]
-      }
-      ]
-    }
-    ]
-  },
-  {
-    "line": 5,
-    "column": 1,
-    "kind": "FuncDecl",
-    "returnType": "Void",
-    "elems": [
-    {
-      "line": 5,
-      "column": 5,
-      "kind": "Ident",
-      "elems": []
-    },
-    {
-      "line": 5,
-      "column": 11,
-      "kind": "Param",
-      "type": "Bool",
-      "elems": [
-      {
-        "line": 5,
-        "column": 11,
-        "kind": "Ident",
-        "elems": []
-      }
-      ]
-    },
-    {
-      "line": 5,
-      "column": 29,
-      "kind": "Block",
-      "elems": [
-      {
-        "line": 6,
-        "column": 5,
-        "kind": "If",
-        "elems": [
-        {
-          "line": 6,
+          "kind": "Param",
+          "line": 1,
           "column": 9,
-          "kind": "Ident",
-          "elems": []
+          "elems": [
+            {
+              "kind": "Ident",
+              "name": "msg",
+              "elems": [],
+              "line": 1,
+              "column": 9
+            },
+            {
+              "kind": "Ident",
+              "line": 1,
+              "column": 14,
+              "name": "String",
+              "elems": []
+            }
+          ]
         },
         {
-          "line": 6,
-          "column": 15,
           "kind": "Block",
+          "line": 1,
+          "column": 28,
           "elems": [
-          {
-            "line": 7,
-            "column": 9,
-            "kind": "Return",
-            "elems": []
-          }
+            {
+              "kind": "Call",
+              "line": 2,
+              "column": 19,
+              "elems": [
+                {
+                  "kind": "Ident",
+                  "line": 2,
+                  "column": 5,
+                  "name": "println_string",
+                  "elems": []
+                },
+                {
+                  "kind": "Ident",
+                  "line": 2,
+                  "column": 20,
+                  "name": "msg",
+                  "elems": []
+                }
+              ]
+            }
           ]
         }
-        ]
-      },
-      {
-        "line": 9,
-        "column": 19,
-        "kind": "Call",
-        "elems": [
-        {
-          "line": 9,
-          "column": 5,
-          "kind": "Ident",
-          "elems": []
-        },
-        {
-          "line": 9,
-          "column": 20,
-          "kind": "StringLiteral",
-          "elems": []
-        }
-        ]
-      }
       ]
-    }
-    ]
-  },
-  {
-    "line": 12,
-    "column": 1,
-    "kind": "ExternDecl",
-    "returnType": "Void",
-    "elems": [
-    {
-      "line": 12,
-      "column": 12,
-      "kind": "Ident",
-      "elems": []
     },
     {
-      "line": 12,
-      "column": 27,
-      "kind": "Param",
-      "type": "String",
+      "kind": "FuncDecl",
+      "line": 5,
+      "column": 1,
       "elems": [
-      {
-        "line": 12,
-        "column": 27,
-        "kind": "Ident",
-        "elems": []
-      }
-      ]
-    }
-    ]
-  },
-  {
-    "line": 14,
-    "column": 1,
-    "kind": "FuncDecl",
-    "returnType": "Int64",
-    "elems": [
-    {
-      "line": 14,
-      "column": 5,
-      "kind": "Ident",
-      "elems": []
-    },
-    {
-      "line": 14,
-      "column": 19,
-      "kind": "Block",
-      "elems": [
-      {
-        "line": 15,
-        "column": 8,
-        "kind": "Call",
-        "elems": [
         {
-          "line": 15,
-          "column": 5,
           "kind": "Ident",
-          "elems": []
+          "name": "maybe",
+          "elems": [],
+          "line": 5,
+          "column": 5
         },
         {
-          "line": 15,
-          "column": 9,
-          "kind": "StringLiteral",
-          "elems": []
-        }
-        ]
-      },
-      {
-        "line": 16,
-        "column": 10,
-        "kind": "Call",
-        "elems": [
-        {
-          "line": 16,
-          "column": 5,
-          "kind": "Ident",
-          "elems": []
-        },
-        {
-          "line": 16,
+          "kind": "Param",
+          "line": 5,
           "column": 11,
-          "kind": "BoolLiteral",
-          "elems": []
-        }
-        ]
-      },
-      {
-        "line": 17,
-        "column": 5,
-        "kind": "Return",
-        "elems": [
+          "elems": [
+            {
+              "kind": "Ident",
+              "name": "skip",
+              "elems": [],
+              "line": 5,
+              "column": 11
+            },
+            {
+              "kind": "Ident",
+              "line": 5,
+              "column": 17,
+              "name": "Bool",
+              "elems": []
+            }
+          ]
+        },
         {
-          "line": 17,
-          "column": 12,
-          "kind": "IntLiteral",
-          "elems": []
+          "kind": "Block",
+          "line": 5,
+          "column": 29,
+          "elems": [
+            {
+              "kind": "If",
+              "line": 6,
+              "column": 5,
+              "elems": [
+                {
+                  "kind": "Ident",
+                  "line": 6,
+                  "column": 9,
+                  "name": "skip",
+                  "elems": []
+                },
+                {
+                  "kind": "Block",
+                  "line": 6,
+                  "column": 15,
+                  "elems": [
+                    {
+                      "kind": "Return",
+                      "line": 7,
+                      "column": 9,
+                      "elems": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "Call",
+              "line": 9,
+              "column": 19,
+              "elems": [
+                {
+                  "kind": "Ident",
+                  "line": 9,
+                  "column": 5,
+                  "name": "println_string",
+                  "elems": []
+                },
+                {
+                  "kind": "StringLiteral",
+                  "line": 9,
+                  "column": 20,
+                  "elems": []
+                }
+              ]
+            }
+          ]
         }
-        ]
-      }
+      ]
+    },
+    {
+      "kind": "ExternDecl",
+      "line": 12,
+      "column": 1,
+      "elems": [
+        {
+          "kind": "Ident",
+          "name": "println_string",
+          "elems": [],
+          "line": 12,
+          "column": 12
+        },
+        {
+          "kind": "Param",
+          "line": 12,
+          "column": 27,
+          "elems": [
+            {
+              "kind": "Ident",
+              "name": "s",
+              "elems": [],
+              "line": 12,
+              "column": 27
+            },
+            {
+              "kind": "Ident",
+              "line": 12,
+              "column": 30,
+              "name": "String",
+              "elems": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "FuncDecl",
+      "line": 14,
+      "column": 1,
+      "elems": [
+        {
+          "kind": "Ident",
+          "name": "main",
+          "elems": [],
+          "line": 14,
+          "column": 5
+        },
+        {
+          "kind": "Block",
+          "line": 14,
+          "column": 19,
+          "elems": [
+            {
+              "kind": "Call",
+              "line": 15,
+              "column": 8,
+              "elems": [
+                {
+                  "kind": "Ident",
+                  "line": 15,
+                  "column": 5,
+                  "name": "log",
+                  "elems": []
+                },
+                {
+                  "kind": "StringLiteral",
+                  "line": 15,
+                  "column": 9,
+                  "elems": []
+                }
+              ]
+            },
+            {
+              "kind": "Call",
+              "line": 16,
+              "column": 10,
+              "elems": [
+                {
+                  "kind": "Ident",
+                  "line": 16,
+                  "column": 5,
+                  "name": "maybe",
+                  "elems": []
+                },
+                {
+                  "kind": "BoolLiteral",
+                  "line": 16,
+                  "column": 11,
+                  "elems": []
+                }
+              ]
+            },
+            {
+              "kind": "Return",
+              "line": 17,
+              "column": 5,
+              "elems": [
+                {
+                  "kind": "IntLiteral",
+                  "line": 17,
+                  "column": 12,
+                  "elems": []
+                }
+              ]
+            }
+          ]
+        }
       ]
     }
-    ]
-  }
   ]
 }
