@@ -1,117 +1,139 @@
 {
+  "kind": "Program",
   "line": 1,
   "column": 1,
-  "kind": "Program",
   "elems": [
-  {
-    "line": 1,
-    "column": 1,
-    "kind": "FuncDecl",
-    "returnType": "Int64",
-    "elems": [
     {
+      "kind": "FuncDecl",
       "line": 1,
-      "column": 5,
-      "kind": "Ident",
-      "elems": []
-    },
-    {
-      "line": 1,
-      "column": 19,
-      "kind": "Block",
+      "column": 1,
       "elems": [
-      {
-        "line": 2,
-        "column": 5,
-        "kind": "Declare",
-        "mut": "val",
-        "type": "Bool",
-        "elems": [
         {
-          "line": 2,
-          "column": 9,
           "kind": "Ident",
-          "elems": []
+          "name": "main",
+          "elems": [],
+          "line": 1,
+          "column": 5
         },
         {
-          "line": 2,
+          "kind": "Block",
+          "line": 1,
           "column": 19,
-          "kind": "BoolLiteral",
-          "elems": []
-        }
-        ]
-      },
-      {
-        "line": 3,
-        "column": 5,
-        "kind": "Declare",
-        "mut": "val",
-        "type": "Bool",
-        "elems": [
-        {
-          "line": 3,
-          "column": 9,
-          "kind": "Ident",
-          "elems": []
-        },
-        {
-          "line": 3,
-          "column": 19,
-          "kind": "BoolLiteral",
-          "elems": []
-        }
-        ]
-      },
-      {
-        "line": 4,
-        "column": 5,
-        "kind": "Declare",
-        "mut": "val",
-        "type": "Bool",
-        "elems": [
-        {
-          "line": 4,
-          "column": 9,
-          "kind": "Ident",
-          "elems": []
-        },
-        {
-          "line": 4,
-          "column": 23,
-          "kind": "BinOp",
           "elems": [
-          {
-            "line": 4,
-            "column": 21,
-            "kind": "IntLiteral",
-            "elems": []
-          },
-          {
-            "line": 4,
-            "column": 26,
-            "kind": "IntLiteral",
-            "elems": []
-          }
+            {
+              "kind": "Declare",
+              "line": 2,
+              "column": 5,
+              "mut": false,
+              "elems": [
+                {
+                  "kind": "Ident",
+                  "name": "a",
+                  "elems": [],
+                  "line": 2,
+                  "column": 9
+                },
+                {
+                  "kind": "Ident",
+                  "line": 2,
+                  "column": 12,
+                  "name": "Bool",
+                  "elems": []
+                },
+                {
+                  "kind": "BoolLiteral",
+                  "line": 2,
+                  "column": 19,
+                  "elems": []
+                }
+              ]
+            },
+            {
+              "kind": "Declare",
+              "line": 3,
+              "column": 5,
+              "mut": false,
+              "elems": [
+                {
+                  "kind": "Ident",
+                  "name": "b",
+                  "elems": [],
+                  "line": 3,
+                  "column": 9
+                },
+                {
+                  "kind": "Ident",
+                  "line": 3,
+                  "column": 12,
+                  "name": "Bool",
+                  "elems": []
+                },
+                {
+                  "kind": "BoolLiteral",
+                  "line": 3,
+                  "column": 19,
+                  "elems": []
+                }
+              ]
+            },
+            {
+              "kind": "Declare",
+              "line": 4,
+              "column": 5,
+              "mut": false,
+              "elems": [
+                {
+                  "kind": "Ident",
+                  "name": "cmp",
+                  "elems": [],
+                  "line": 4,
+                  "column": 9
+                },
+                {
+                  "kind": "Ident",
+                  "line": 4,
+                  "column": 14,
+                  "name": "Bool",
+                  "elems": []
+                },
+                {
+                  "kind": "BinOp",
+                  "line": 4,
+                  "column": 23,
+                  "op": "eq",
+                  "elems": [
+                    {
+                      "kind": "IntLiteral",
+                      "line": 4,
+                      "column": 21,
+                      "elems": []
+                    },
+                    {
+                      "kind": "IntLiteral",
+                      "line": 4,
+                      "column": 26,
+                      "elems": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "Return",
+              "line": 5,
+              "column": 5,
+              "elems": [
+                {
+                  "kind": "IntLiteral",
+                  "line": 5,
+                  "column": 12,
+                  "elems": []
+                }
+              ]
+            }
           ]
         }
-        ]
-      },
-      {
-        "line": 5,
-        "column": 5,
-        "kind": "Return",
-        "elems": [
-        {
-          "line": 5,
-          "column": 12,
-          "kind": "IntLiteral",
-          "elems": []
-        }
-        ]
-      }
       ]
     }
-    ]
-  }
   ]
 }

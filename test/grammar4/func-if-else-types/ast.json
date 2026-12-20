@@ -1,196 +1,224 @@
 {
+  "kind": "Program",
   "line": 1,
   "column": 1,
-  "kind": "Program",
   "elems": [
-  {
-    "line": 1,
-    "column": 1,
-    "kind": "FuncDecl",
-    "returnType": "Int64",
-    "elems": [
     {
+      "kind": "FuncDecl",
       "line": 1,
-      "column": 5,
-      "kind": "Ident",
-      "elems": []
-    },
-    {
-      "line": 1,
-      "column": 9,
-      "kind": "Param",
-      "type": "Int64",
+      "column": 1,
       "elems": [
-      {
-        "line": 1,
-        "column": 9,
-        "kind": "Ident",
-        "elems": []
-      }
-      ]
-    },
-    {
-      "line": 1,
-      "column": 19,
-      "kind": "Param",
-      "type": "Int64",
-      "elems": [
-      {
-        "line": 1,
-        "column": 19,
-        "kind": "Ident",
-        "elems": []
-      }
-      ]
-    },
-    {
-      "line": 1,
-      "column": 36,
-      "kind": "Block",
-      "elems": [
-      {
-        "line": 2,
-        "column": 5,
-        "kind": "If",
-        "elems": [
         {
-          "line": 2,
-          "column": 11,
-          "kind": "BinOp",
-          "elems": [
-          {
-            "line": 2,
-            "column": 9,
-            "kind": "Ident",
-            "elems": []
-          },
-          {
-            "line": 2,
-            "column": 13,
-            "kind": "Ident",
-            "elems": []
-          }
-          ]
+          "kind": "Ident",
+          "name": "max",
+          "elems": [],
+          "line": 1,
+          "column": 5
         },
         {
-          "line": 2,
-          "column": 16,
-          "kind": "Block",
-          "elems": [
-          {
-            "line": 3,
-            "column": 9,
-            "kind": "Return",
-            "elems": [
-            {
-              "line": 3,
-              "column": 16,
-              "kind": "Ident",
-              "elems": []
-            }
-            ]
-          }
-          ]
-        },
-        {
-          "line": 4,
-          "column": 12,
-          "kind": "Block",
-          "elems": [
-          {
-            "line": 5,
-            "column": 9,
-            "kind": "Return",
-            "elems": [
-            {
-              "line": 5,
-              "column": 16,
-              "kind": "Ident",
-              "elems": []
-            }
-            ]
-          }
-          ]
-        }
-        ]
-      }
-      ]
-    }
-    ]
-  },
-  {
-    "line": 9,
-    "column": 1,
-    "kind": "FuncDecl",
-    "returnType": "Int64",
-    "elems": [
-    {
-      "line": 9,
-      "column": 5,
-      "kind": "Ident",
-      "elems": []
-    },
-    {
-      "line": 9,
-      "column": 19,
-      "kind": "Block",
-      "elems": [
-      {
-        "line": 10,
-        "column": 5,
-        "kind": "Declare",
-        "mut": "val",
-        "type": "Int64",
-        "elems": [
-        {
-          "line": 10,
+          "kind": "Param",
+          "line": 1,
           "column": 9,
-          "kind": "Ident",
-          "elems": []
+          "elems": [
+            {
+              "kind": "Ident",
+              "name": "a",
+              "elems": [],
+              "line": 1,
+              "column": 9
+            },
+            {
+              "kind": "Ident",
+              "line": 1,
+              "column": 12,
+              "name": "Int64",
+              "elems": []
+            }
+          ]
         },
         {
-          "line": 10,
-          "column": 23,
-          "kind": "Call",
+          "kind": "Param",
+          "line": 1,
+          "column": 19,
           "elems": [
-          {
-            "line": 10,
-            "column": 20,
-            "kind": "Ident",
-            "elems": []
-          },
-          {
-            "line": 10,
-            "column": 24,
-            "kind": "IntLiteral",
-            "elems": []
-          },
-          {
-            "line": 10,
-            "column": 27,
-            "kind": "IntLiteral",
-            "elems": []
-          }
+            {
+              "kind": "Ident",
+              "name": "b",
+              "elems": [],
+              "line": 1,
+              "column": 19
+            },
+            {
+              "kind": "Ident",
+              "line": 1,
+              "column": 22,
+              "name": "Int64",
+              "elems": []
+            }
+          ]
+        },
+        {
+          "kind": "Block",
+          "line": 1,
+          "column": 36,
+          "elems": [
+            {
+              "kind": "If",
+              "line": 2,
+              "column": 5,
+              "elems": [
+                {
+                  "kind": "BinOp",
+                  "line": 2,
+                  "column": 11,
+                  "op": "gt",
+                  "elems": [
+                    {
+                      "kind": "Ident",
+                      "line": 2,
+                      "column": 9,
+                      "name": "a",
+                      "elems": []
+                    },
+                    {
+                      "kind": "Ident",
+                      "line": 2,
+                      "column": 13,
+                      "name": "b",
+                      "elems": []
+                    }
+                  ]
+                },
+                {
+                  "kind": "Block",
+                  "line": 2,
+                  "column": 16,
+                  "elems": [
+                    {
+                      "kind": "Return",
+                      "line": 3,
+                      "column": 9,
+                      "elems": [
+                        {
+                          "kind": "Ident",
+                          "line": 3,
+                          "column": 16,
+                          "name": "a",
+                          "elems": []
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "Block",
+                  "line": 4,
+                  "column": 12,
+                  "elems": [
+                    {
+                      "kind": "Return",
+                      "line": 5,
+                      "column": 9,
+                      "elems": [
+                        {
+                          "kind": "Ident",
+                          "line": 5,
+                          "column": 16,
+                          "name": "b",
+                          "elems": []
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
-        ]
-      },
-      {
-        "line": 11,
-        "column": 5,
-        "kind": "Return",
-        "elems": [
+      ]
+    },
+    {
+      "kind": "FuncDecl",
+      "line": 9,
+      "column": 1,
+      "elems": [
         {
-          "line": 11,
-          "column": 12,
           "kind": "Ident",
-          "elems": []
+          "name": "main",
+          "elems": [],
+          "line": 9,
+          "column": 5
+        },
+        {
+          "kind": "Block",
+          "line": 9,
+          "column": 19,
+          "elems": [
+            {
+              "kind": "Declare",
+              "line": 10,
+              "column": 5,
+              "mut": false,
+              "elems": [
+                {
+                  "kind": "Ident",
+                  "name": "m",
+                  "elems": [],
+                  "line": 10,
+                  "column": 9
+                },
+                {
+                  "kind": "Ident",
+                  "line": 10,
+                  "column": 12,
+                  "name": "Int64",
+                  "elems": []
+                },
+                {
+                  "kind": "Call",
+                  "line": 10,
+                  "column": 23,
+                  "elems": [
+                    {
+                      "kind": "Ident",
+                      "line": 10,
+                      "column": 20,
+                      "name": "max",
+                      "elems": []
+                    },
+                    {
+                      "kind": "IntLiteral",
+                      "line": 10,
+                      "column": 24,
+                      "elems": []
+                    },
+                    {
+                      "kind": "IntLiteral",
+                      "line": 10,
+                      "column": 27,
+                      "elems": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "Return",
+              "line": 11,
+              "column": 5,
+              "elems": [
+                {
+                  "kind": "Ident",
+                  "line": 11,
+                  "column": 12,
+                  "name": "m",
+                  "elems": []
+                }
+              ]
+            }
+          ]
         }
-        ]
-      }
       ]
     }
-    ]
-  }
   ]
 }

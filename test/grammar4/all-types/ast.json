@@ -1,175 +1,217 @@
 {
+  "kind": "Program",
   "line": 1,
   "column": 1,
-  "kind": "Program",
   "elems": [
-  {
-    "line": 1,
-    "column": 1,
-    "kind": "FuncDecl",
-    "returnType": "Int64",
-    "elems": [
     {
+      "kind": "FuncDecl",
       "line": 1,
-      "column": 5,
-      "kind": "Ident",
-      "elems": []
-    },
-    {
-      "line": 1,
-      "column": 19,
-      "kind": "Block",
+      "column": 1,
       "elems": [
-      {
-        "line": 2,
-        "column": 5,
-        "kind": "Declare",
-        "mut": "val",
-        "type": "Int8",
-        "elems": [
         {
-          "line": 2,
-          "column": 9,
           "kind": "Ident",
-          "elems": []
+          "name": "main",
+          "elems": [],
+          "line": 1,
+          "column": 5
         },
         {
-          "line": 2,
+          "kind": "Block",
+          "line": 1,
           "column": 19,
-          "kind": "IntLiteral",
-          "elems": []
-        }
-        ]
-      },
-      {
-        "line": 3,
-        "column": 5,
-        "kind": "Declare",
-        "mut": "val",
-        "type": "Int16",
-        "elems": [
-        {
-          "line": 3,
-          "column": 9,
-          "kind": "Ident",
-          "elems": []
-        },
-        {
-          "line": 3,
-          "column": 20,
-          "kind": "IntLiteral",
-          "elems": []
-        }
-        ]
-      },
-      {
-        "line": 4,
-        "column": 5,
-        "kind": "Declare",
-        "mut": "val",
-        "type": "Int32",
-        "elems": [
-        {
-          "line": 4,
-          "column": 9,
-          "kind": "Ident",
-          "elems": []
-        },
-        {
-          "line": 4,
-          "column": 20,
-          "kind": "IntLiteral",
-          "elems": []
-        }
-        ]
-      },
-      {
-        "line": 5,
-        "column": 5,
-        "kind": "Declare",
-        "mut": "val",
-        "type": "Int64",
-        "elems": [
-        {
-          "line": 5,
-          "column": 9,
-          "kind": "Ident",
-          "elems": []
-        },
-        {
-          "line": 5,
-          "column": 20,
-          "kind": "IntLiteral",
-          "elems": []
-        }
-        ]
-      },
-      {
-        "line": 6,
-        "column": 5,
-        "kind": "Declare",
-        "mut": "val",
-        "type": "Bool",
-        "elems": [
-        {
-          "line": 6,
-          "column": 9,
-          "kind": "Ident",
-          "elems": []
-        },
-        {
-          "line": 6,
-          "column": 19,
-          "kind": "BoolLiteral",
-          "elems": []
-        }
-        ]
-      },
-      {
-        "line": 7,
-        "column": 5,
-        "kind": "Declare",
-        "mut": "val",
-        "type": "String",
-        "elems": [
-        {
-          "line": 7,
-          "column": 9,
-          "kind": "Ident",
-          "elems": []
-        },
-        {
-          "line": 7,
-          "column": 21,
-          "kind": "StringLiteral",
-          "elems": []
-        }
-        ]
-      },
-      {
-        "line": 8,
-        "column": 5,
-        "kind": "Return",
-        "elems": [
-        {
-          "line": 8,
-          "column": 12,
-          "kind": "Cast",
-          "type": "Int64",
           "elems": [
-          {
-            "line": 8,
-            "column": 24,
-            "kind": "Ident",
-            "elems": []
-          }
+            {
+              "kind": "Declare",
+              "line": 2,
+              "column": 5,
+              "mut": false,
+              "elems": [
+                {
+                  "kind": "Ident",
+                  "name": "a",
+                  "elems": [],
+                  "line": 2,
+                  "column": 9
+                },
+                {
+                  "kind": "Ident",
+                  "line": 2,
+                  "column": 12,
+                  "name": "Int8",
+                  "elems": []
+                },
+                {
+                  "kind": "IntLiteral",
+                  "line": 2,
+                  "column": 19,
+                  "elems": []
+                }
+              ]
+            },
+            {
+              "kind": "Declare",
+              "line": 3,
+              "column": 5,
+              "mut": false,
+              "elems": [
+                {
+                  "kind": "Ident",
+                  "name": "b",
+                  "elems": [],
+                  "line": 3,
+                  "column": 9
+                },
+                {
+                  "kind": "Ident",
+                  "line": 3,
+                  "column": 12,
+                  "name": "Int16",
+                  "elems": []
+                },
+                {
+                  "kind": "IntLiteral",
+                  "line": 3,
+                  "column": 20,
+                  "elems": []
+                }
+              ]
+            },
+            {
+              "kind": "Declare",
+              "line": 4,
+              "column": 5,
+              "mut": false,
+              "elems": [
+                {
+                  "kind": "Ident",
+                  "name": "c",
+                  "elems": [],
+                  "line": 4,
+                  "column": 9
+                },
+                {
+                  "kind": "Ident",
+                  "line": 4,
+                  "column": 12,
+                  "name": "Int32",
+                  "elems": []
+                },
+                {
+                  "kind": "IntLiteral",
+                  "line": 4,
+                  "column": 20,
+                  "elems": []
+                }
+              ]
+            },
+            {
+              "kind": "Declare",
+              "line": 5,
+              "column": 5,
+              "mut": false,
+              "elems": [
+                {
+                  "kind": "Ident",
+                  "name": "d",
+                  "elems": [],
+                  "line": 5,
+                  "column": 9
+                },
+                {
+                  "kind": "Ident",
+                  "line": 5,
+                  "column": 12,
+                  "name": "Int64",
+                  "elems": []
+                },
+                {
+                  "kind": "IntLiteral",
+                  "line": 5,
+                  "column": 20,
+                  "elems": []
+                }
+              ]
+            },
+            {
+              "kind": "Declare",
+              "line": 6,
+              "column": 5,
+              "mut": false,
+              "elems": [
+                {
+                  "kind": "Ident",
+                  "name": "e",
+                  "elems": [],
+                  "line": 6,
+                  "column": 9
+                },
+                {
+                  "kind": "Ident",
+                  "line": 6,
+                  "column": 12,
+                  "name": "Bool",
+                  "elems": []
+                },
+                {
+                  "kind": "BoolLiteral",
+                  "line": 6,
+                  "column": 19,
+                  "elems": []
+                }
+              ]
+            },
+            {
+              "kind": "Declare",
+              "line": 7,
+              "column": 5,
+              "mut": false,
+              "elems": [
+                {
+                  "kind": "Ident",
+                  "name": "f",
+                  "elems": [],
+                  "line": 7,
+                  "column": 9
+                },
+                {
+                  "kind": "Ident",
+                  "line": 7,
+                  "column": 12,
+                  "name": "String",
+                  "elems": []
+                },
+                {
+                  "kind": "StringLiteral",
+                  "line": 7,
+                  "column": 21,
+                  "elems": []
+                }
+              ]
+            },
+            {
+              "kind": "Return",
+              "line": 8,
+              "column": 5,
+              "elems": [
+                {
+                  "kind": "Cast",
+                  "line": 8,
+                  "column": 12,
+                  "elems": [
+                    {
+                      "kind": "Ident",
+                      "line": 8,
+                      "column": 24,
+                      "name": "d",
+                      "elems": []
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
-        ]
-      }
       ]
     }
-    ]
-  }
   ]
 }

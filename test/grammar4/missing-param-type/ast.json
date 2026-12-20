@@ -26,22 +26,71 @@
               "elems": [],
               "line": 1,
               "column": 16
+            },
+            {
+              "kind": "Error",
+              "line": 1,
+              "column": 17,
+              "elems": []
             }
           ]
         }
       ]
     },
     {
-      "kind": "Error",
+      "kind": "FuncDecl",
       "line": 3,
-      "column": 12,
-      "elems": []
-    },
-    {
-      "kind": "Error",
-      "line": 5,
       "column": 1,
-      "elems": []
+      "elems": [
+        {
+          "kind": "Ident",
+          "name": "foo",
+          "elems": [],
+          "line": 3,
+          "column": 5
+        },
+        {
+          "kind": "Param",
+          "line": 3,
+          "column": 9,
+          "elems": [
+            {
+              "kind": "Ident",
+              "name": "x",
+              "elems": [],
+              "line": 3,
+              "column": 9
+            },
+            {
+              "kind": "Error",
+              "line": 3,
+              "column": 10,
+              "elems": []
+            }
+          ]
+        },
+        {
+          "kind": "Block",
+          "line": 3,
+          "column": 12,
+          "elems": [
+            {
+              "kind": "Return",
+              "line": 4,
+              "column": 5,
+              "elems": [
+                {
+                  "kind": "Ident",
+                  "line": 4,
+                  "column": 12,
+                  "name": "x",
+                  "elems": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "kind": "FuncDecl",

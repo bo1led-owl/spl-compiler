@@ -140,8 +140,8 @@ fn positionBuilderAtEnd(self: *Self, bb: llvm.LLVMBasicBlockRef) void {
     llvm.LLVMPositionBuilderAtEnd(self.builder, bb);
 }
 
-fn translateType(self: *Self, ast_ty: Ast.Type) llvm.LLVMTypeRef {
-    return switch (ast_ty) {
+fn translateType(self: *Self, ast_ty: Ast.Type) !llvm.LLVMTypeRef {
+    return switch (ast_ty.tag) {
         .bool => llvm.LLVMInt1TypeInContext(self.context),
         .int8 => llvm.LLVMInt8TypeInContext(self.context),
         .int16 => llvm.LLVMInt16TypeInContext(self.context),
@@ -149,6 +149,21 @@ fn translateType(self: *Self, ast_ty: Ast.Type) llvm.LLVMTypeRef {
         .int64 => llvm.LLVMInt64TypeInContext(self.context),
         .void => llvm.LLVMVoidTypeInContext(self.context),
         .string => llvm.LLVMPointerTypeInContext(self.context, 0),
+        .array => array: {
+            const item_ty, const len = self.ast.extractAggr(ast_ty.aggr).array;
+            break :array llvm.LLVMArrayType(try self.translateType(item_ty), len);
+        },
+        .@"struct" => struct_ty: {
+            const fields: []const Ast.Type = @ptrCast(self.ast.extractExtras(self.ast.extractAggr(ast_ty.aggr).@"struct"));
+            const element_types = try self.gpa.alloc(llvm.LLVMTypeRef, fields.len);
+            defer self.gpa.free(element_types);
+
+            for (fields, element_types) |field, *elem_type| {
+                elem_type.* = try self.translateType(field);
+            }
+
+            break :struct_ty llvm.LLVMStructTypeInContext(self.context, element_types.ptr, @intCast(element_types.len), @intFromBool(false));
+        },
         .invalid => unreachable,
     };
 }
@@ -167,7 +182,7 @@ const GenResult = struct {
     pub const @"return": GenResult = .{ .terminator = .@"return" };
 };
 
-fn gen(self: *Self, node_index: Ast.Node.Index) !GenResult {
+fn gen(self: *Self, node_index: Ast.Node.Index) std.mem.Allocator.Error!GenResult {
     switch (self.ast.nodeKind(node_index)) {
         .recovery => unreachable,
         .root => {
@@ -178,6 +193,7 @@ fn gen(self: *Self, node_index: Ast.Node.Index) !GenResult {
                 const proto = switch (self.ast.nodeKind(func)) {
                     .fn_proto => func,
                     .fn_decl => self.ast.nodeData(func).node_and_node.@"0",
+                    .struct_decl => continue,
                     else => unreachable,
                 };
                 _ = try self.gen(proto);
@@ -193,17 +209,37 @@ fn gen(self: *Self, node_index: Ast.Node.Index) !GenResult {
 
             return .{};
         },
-        .fn_param => unreachable, // nothing to do
+        .fn_param => unreachable,
+        .field_decl => unreachable,
+        .struct_decl => unreachable,
+        .array_type => unreachable,
+        .member_ref_name => unreachable, // should be eliminated during semantic analysis
+        .member_ref_index => return .{
+            .value = llvm.LLVMBuildLoad2(
+                self.builder,
+                try self.translateType(self.ast.nodeType(node_index)),
+                try self.genPtr(node_index),
+                "",
+            ),
+        },
+        .subscript => return .{
+            .value = llvm.LLVMBuildLoad2(
+                self.builder,
+                try self.translateType(self.ast.nodeType(node_index)),
+                try self.genPtr(node_index),
+                "",
+            ),
+        },
         .fn_proto => {
             const info = Ast.info.fnProto(self.ast, self.tokens, node_index);
 
-            const ret_type = self.translateType(self.ast.nodeType(node_index));
+            const ret_type = try self.translateType(self.ast.nodeType(node_index));
 
             const param_types = try self.gpa.alloc(llvm.LLVMTypeRef, info.params.len);
             defer self.gpa.free(param_types);
 
             for (info.params, 0..) |param, i| {
-                param_types[i] = self.translateType(self.ast.nodeType(param));
+                param_types[i] = try self.translateType(self.ast.nodeType(param));
             }
 
             const name = self.source.tokenLiteral(self.tokens.get(info.name_token));
@@ -237,7 +273,7 @@ fn gen(self: *Self, node_index: Ast.Node.Index) !GenResult {
             for (proto_info.params, 0..) |param, i| {
                 const name = self.source.tokenLiteral(self.tokens.get(self.ast.nodeToken(param)));
 
-                const ty = self.translateType(self.ast.nodeType(param));
+                const ty = try self.translateType(self.ast.nodeType(param));
 
                 const alloca = llvm.LLVMBuildAlloca(self.builder, ty, "");
                 try self.declarations.put(self.gpa, name, alloca);
@@ -248,7 +284,7 @@ fn gen(self: *Self, node_index: Ast.Node.Index) !GenResult {
             }
 
             const body_res = try self.gen(body);
-            if (self.ast.nodeType(node_index) == .void and body_res.terminator != .@"return") {
+            if (self.ast.nodeType(node_index).tag == .void and body_res.terminator != .@"return") {
                 _ = llvm.LLVMBuildRetVoid(self.builder);
             }
 
@@ -351,12 +387,16 @@ fn gen(self: *Self, node_index: Ast.Node.Index) !GenResult {
         .var_decl => {
             const info = Ast.info.varDecl(self.ast, node_index);
             const name = self.source.tokenLiteral(self.tokens.get(info.name_token));
-            const ty = self.translateType(self.ast.nodeType(node_index));
+            const ty = try self.translateType(self.ast.nodeType(node_index));
 
             const alloca = llvm.LLVMBuildAlloca(self.builder, ty, "");
             try self.declarations.put(self.gpa, name, alloca);
 
-            const value = (try self.gen(info.init_expr)).value;
+            const value = if (info.init_expr.toIndex()) |init_expr|
+                (try self.gen(init_expr)).value
+            else
+                llvm.LLVMConstNull(ty);
+
             _ = llvm.LLVMBuildStore(self.builder, value, alloca);
 
             return .{};
@@ -373,20 +413,20 @@ fn gen(self: *Self, node_index: Ast.Node.Index) !GenResult {
             const from = self.ast.nodeType(child);
 
             const trivial_cast = (to == from);
-            const int_to_bool = (to == .bool and from.isInt());
-            const bool_to_int = (to.isInt() and from == .bool);
-            const int_trunc = (to.isInt() and from.isInt() and to.compare(from) == .lt);
-            const int_ext = (to.isInt() and from.isInt() and to.compare(from) == .gt);
+            const int_to_bool = (to.tag == .bool and from.isInt());
+            const bool_to_int = (to.isInt() and from.tag == .bool);
+            const int_trunc = (to.isInt() and from.isInt() and @backingInt(to.tag) < @backingInt(from.tag));
+            const int_ext = (to.isInt() and from.isInt() and @backingInt(to.tag) > @backingInt(from.tag));
 
             const res =
                 if (trivial_cast)
                     child_value
                 else if (int_to_bool or int_trunc)
-                    llvm.LLVMBuildTrunc(self.builder, child_value, self.translateType(to), "")
+                    llvm.LLVMBuildTrunc(self.builder, child_value, try self.translateType(to), "")
                 else if (bool_to_int)
-                    llvm.LLVMBuildZExt(self.builder, child_value, self.translateType(to), "")
+                    llvm.LLVMBuildZExt(self.builder, child_value, try self.translateType(to), "")
                 else if (int_ext)
-                    llvm.LLVMBuildSExt(self.builder, child_value, self.translateType(to), "")
+                    llvm.LLVMBuildSExt(self.builder, child_value, try self.translateType(to), "")
                 else
                     unreachable;
 
@@ -420,7 +460,7 @@ fn gen(self: *Self, node_index: Ast.Node.Index) !GenResult {
             if (is_alloca) {
                 return .{ .value = llvm.LLVMBuildLoad2(
                     self.builder,
-                    self.translateType(self.ast.nodeType(node_index)),
+                    try self.translateType(self.ast.nodeType(node_index)),
                     declaration,
                     "",
                 ) };
@@ -435,7 +475,7 @@ fn gen(self: *Self, node_index: Ast.Node.Index) !GenResult {
                 .kw_false, .kw_true => |k| {
                     const value = k == .kw_true;
                     return .{ .value = llvm.LLVMConstInt(
-                        self.translateType(.bool),
+                        try self.translateType(.bool),
                         @intFromBool(value),
                         @intFromBool(false),
                     ) };
@@ -444,7 +484,7 @@ fn gen(self: *Self, node_index: Ast.Node.Index) !GenResult {
                     const literal = self.source.tokenLiteral(self.tokens.get(self.ast.nodeToken(node_index)));
                     const value = std.fmt.parseUnsigned(u64, literal, 10) catch unreachable;
                     return .{ .value = llvm.LLVMConstInt(
-                        self.translateType(self.ast.nodeType(node_index)),
+                        try self.translateType(self.ast.nodeType(node_index)),
                         value,
                         @intFromBool(false),
                     ) };
@@ -516,7 +556,7 @@ fn gen(self: *Self, node_index: Ast.Node.Index) !GenResult {
                     const pred: llvm.LLVMIntPredicate =
                         if (token_kind == .eq) llvm.LLVMIntEQ else llvm.LLVMIntNE;
 
-                    if (operand_type != .string) {
+                    if (operand_type.tag != .string) {
                         return .{ .value = llvm.LLVMBuildICmp(self.builder, pred, lhs, rhs, "") };
                     } else {
                         const strcmp = self.declarations.get("strcmp") orelse put: {
@@ -578,11 +618,11 @@ fn gen(self: *Self, node_index: Ast.Node.Index) !GenResult {
                     _ = llvm.LLVMBuildBr(self.builder, next_block);
 
                     self.positionBuilderAtEnd(next_block);
-                    const res = llvm.LLVMBuildPhi(self.builder, self.translateType(.bool), "");
+                    const res = llvm.LLVMBuildPhi(self.builder, try self.translateType(.bool), "");
 
                     var incoming_values: [2]llvm.LLVMValueRef = .{
                         llvm.LLVMConstInt(
-                            self.translateType(.bool),
+                            try self.translateType(.bool),
                             @intFromBool(token_kind == .logical_or),
                             @intFromBool(false),
                         ),
@@ -598,7 +638,7 @@ fn gen(self: *Self, node_index: Ast.Node.Index) !GenResult {
         },
         .assign => {
             const dest_index, const src_index = self.ast.nodeData(node_index).node_and_node;
-            const dest = self.genStorable(dest_index);
+            const dest = try self.genPtr(dest_index);
             const src = (try self.gen(src_index)).value;
             _ = llvm.LLVMBuildStore(self.builder, src, dest);
             return .{};
@@ -606,13 +646,45 @@ fn gen(self: *Self, node_index: Ast.Node.Index) !GenResult {
     }
 }
 
-fn genStorable(self: *Self, node_index: Ast.Node.Index) llvm.LLVMValueRef {
-    // to be extended when structs and arrays are added
+fn genPtr(self: *Self, node_index: Ast.Node.Index) !llvm.LLVMValueRef {
     switch (self.ast.nodeKind(node_index)) {
         .name_ref => {
             const name = self.source.tokenLiteral(self.tokens.get(self.ast.nodeToken(node_index)));
             return self.declarations.get(name).?;
         },
+        .member_ref_index => {
+            const target_expr, const field_index = self.ast.nodeData(node_index).node_and_u32;
+            const target = try self.genPtr(target_expr);
+            return llvm.LLVMBuildStructGEP2(
+                self.builder,
+                try self.translateType(self.ast.nodeType(target_expr)),
+                target,
+                field_index,
+                "",
+            );
+        },
+        .subscript => {
+            const arr_expr, const index_expr = self.ast.nodeData(node_index).node_and_node;
+            const arr = try self.genPtr(arr_expr);
+
+            var indices = [2]llvm.LLVMValueRef{
+                llvm.LLVMConstInt(llvm.LLVMInt32TypeInContext(self.context), 0, @intFromBool(false)),
+                (try self.gen(index_expr)).value,
+            };
+
+            return llvm.LLVMBuildGEP2(
+                self.builder,
+                try self.translateType(self.ast.nodeType(arr_expr)),
+                arr,
+                &indices,
+                indices.len,
+                "",
+            );
+        },
+        .array_type,
+        .field_decl,
+        .member_ref_name,
+        .struct_decl,
         .recovery,
         .root,
         .var_decl,

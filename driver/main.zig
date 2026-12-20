@@ -306,7 +306,9 @@ fn dumpTokens(
             .kw_cast => "CAST",
             .kw_def => "DEF",
             .kw_extern => "EXTERN",
+            .kw_struct => "STRUCT",
             .comma => "COMMA",
+            .dot => "DOT",
             .semi => "SEMI",
             .colon => "COLON",
             .assign => "ASSIGN",
@@ -327,6 +329,8 @@ fn dumpTokens(
             .rparen => "RPAREN",
             .lbrace => "LBRACE",
             .rbrace => "RBRACE",
+            .lbracket => "LBRACKET",
+            .rbracket => "RBRACKET",
             .string_literal => "STR",
             .err_invalid_character,
             .err_number_has_leading_zero,
@@ -445,6 +449,12 @@ fn dumpAstNode(
             .string_literal => "StringLiteral",
             else => unreachable,
         },
+        .struct_decl => "StructDecl",
+        .field_decl => "Field",
+        .member_ref_index => "MemberRef",
+        .member_ref_name => "MemberRef",
+        .array_type => "ArrayType",
+        .subscript => "Subscript",
         .call => "Call",
         .fn_decl => "FuncDecl",
         .fn_proto => if (tokens.items(.kind)[node.token] == .kw_extern) "ExternDecl" else "FuncDecl",
@@ -482,6 +492,14 @@ fn dumpAstNode(
         .fn_param => {},
         .fn_decl, .fn_proto => {},
         .if_simple, .if_full => {},
+        .array_type => {},
+        .field_decl => {},
+        .member_ref_index, .member_ref_name => {
+            try jws.objectField("member");
+            try jws.write(source.tokenLiteral(tokens.get(node.token)));
+        },
+        .struct_decl => {},
+        .subscript => {},
         .literal => {},
         .var_decl => {
             try jws.objectField("mut");
@@ -526,8 +544,32 @@ fn dumpAstNode(
                 try dumpAstNode(jws, source, tokens, ast, arg);
             }
         },
+        .struct_decl => {
+            try dumpFakeIdent(jws, source, tokens, node.token);
+
+            const fields = ast.extractExtras(node.data.extra_range);
+            for (fields) |field| {
+                try dumpAstNode(jws, source, tokens, ast, .fromU32(field));
+            }
+        },
+        .array_type => {
+            try dumpAstNode(jws, source, tokens, ast, node.data.node);
+        },
+        .subscript => {
+            const array_expr, const index_expr = node.data.node_and_node;
+            try dumpAstNode(jws, source, tokens, ast, array_expr);
+            try dumpAstNode(jws, source, tokens, ast, index_expr);
+        },
+        .member_ref_index, .member_ref_name => {
+            try dumpAstNode(jws, source, tokens, ast, node.data.node);
+        },
+        .field_decl => {
+            try dumpFakeIdent(jws, source, tokens, node.token);
+            try dumpAstNode(jws, source, tokens, ast, node.data.node);
+        },
         .fn_param => {
             try dumpFakeIdent(jws, source, tokens, node.token);
+            try dumpAstNode(jws, source, tokens, ast, node.data.node);
         },
         .fn_proto => {
             const proto_info = frontend.Ast.info.fnProto(ast, tokens, node_index);
@@ -571,8 +613,13 @@ fn dumpAstNode(
         .var_decl => {
             try dumpFakeIdent(jws, source, tokens, node.token + 1);
 
-            _, const value = node.data.opt_node_and_node;
-            try dumpAstNode(jws, source, tokens, ast, value);
+            const ty_opt, const value_opt = node.data.opt_node_and_opt_node;
+            if (ty_opt.toIndex()) |ty| {
+                try dumpAstNode(jws, source, tokens, ast, ty);
+            }
+            if (value_opt.toIndex()) |value| {
+                try dumpAstNode(jws, source, tokens, ast, value);
+            }
         },
         .@"return" => if (node.data.opt_node.toIndex()) |child| {
             try dumpAstNode(jws, source, tokens, ast, child);
